@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="AFTERIMAGE — 예술과 디자인의 흔적을 기록하는 독립 매거진" />
+  <title>ART — AFTERIMAGE</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Black+Han+Sans&family=Google+Sans+Flex:opsz,wght@6..144,100..900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- 상단 고정 내비게이션 -->
+  <header class="site-header">
+    <div class="header-inner mx-auto flex items-center">
+      <a class="brand" href="#top" aria-label="AFTERIMAGE 홈">AFTERIMAGE</a>
+      <button class="menu-toggle" aria-label="메뉴 열기" aria-expanded="false">☰</button>
+      <nav class="main-nav" aria-label="주요 카테고리">
+        <a class="active" href="#art">ART</a><a href="#design">DESIGN</a><a href="#culture">CULTURE</a><a href="#photography">PHOTOGRAPHY</a><a href="#architecture">ARCHITECTURE</a>
+      </nav>
+      <nav class="utility-nav" aria-label="보조 메뉴">
+        <a href="#issue">ISSUE 001</a><a href="#archive">ARCHIVE</a><a href="#about">ABOUT</a><a href="#search">검색</a><i></i><a href="#login">로그인</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top" class="page-shell mx-auto">
+    <!-- 카테고리 타이틀 및 필터 -->
+    <section class="category-heading" id="art">
+      <div class="heading-line"><h1 class="category-title">ART</h1><p>작품이 끝난 뒤에도 남는 선과 자국을 따라가는 미술</p></div>
+      <div class="filter-bar">
+        <div class="filter-group" aria-label="호수 필터">
+          <button class="filter-chip selected" data-filter="all">전체 2</button>
+          <button class="filter-chip" data-filter="issue">전시 1</button>
+          <button class="filter-chip" data-filter="artist">작가 1</button>
+          <button class="filter-chip muted" data-filter="modern">현대미술 0</button>
+          <button class="filter-chip muted" data-filter="installation">설치·퍼포먼스 0</button>
+        </div>
+        <div class="sort-group">
+          <button class="select-chip">호: 전체 <span>⌄</span></button>
+          <button class="select-chip">형식: 전체 <span>⌄</span></button>
+          <button class="select-chip" id="sort-button">최신순 <span>⌄</span></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 대표 기사 -->
+    <section class="featured" aria-label="대표 기사">
+      <a class="featured-image image-link" href="#featured-article">
+        <img src="./assets/featured-art.jpg" alt="거친 표면과 겹겹이 쌓인 회화 재료의 흑백 클로즈업" />
+        <span class="image-caption">칠과 자국이 겹쳐 만들어진 텍스처 표면 클로즈업</span>
+      </a>
+      <article class="featured-copy" id="featured-article">
+        <div class="eyebrow"><b>BEST</b><span>ISSUE 001 · ART · 작가 · 인터뷰</span></div>
+        <h2>지운 자리에 남은 선</h2>
+        <p>화가 윤서해는 그림을 그리는 시간보다 지우는 시간이 길다. 덧칠과 소거 속에서 발견되는 여백과 자국의 물질성을 기록했다.</p>
+        <a class="read-link" href="#article-list">읽기 <span>→</span></a>
+      </article>
+    </section>
+
+    <!-- 기사 목록 -->
+    <section class="article-section" id="article-list">
+      <div class="section-heading"><h2>ALL <span>(02)</span></h2><p>모든 호 · 최신순</p></div>
+      <article class="article-row" data-kind="issue">
+        <div class="article-index"><strong>{001}</strong><time datetime="2026-11">2026.11</time></div>
+        <a class="article-thumb image-link" href="#article-001"><img src="./assets/article-gallery.jpg" alt="비어 있는 흰색 전시 공간" /><span class="image-caption">작품이 걷힌 흰 갤러리의 벽과 자국</span></a>
+        <div class="article-info" id="article-001">
+          <p class="article-meta"><span>전시</span> · 리뷰</p><h3>빈 벽이 전시가 될 때</h3>
+          <p class="article-desc">작품을 모두 걷어낸 뒤 또 자국만 남긴 전시 《철수 이후》를 ...</p><small>글 마도경</small>
+        </div>
+        <a class="row-read" href="#article-001">읽기 <span>→</span></a>
+      </article>
+    </section>
+
+    <!-- 다른 카테고리 -->
+    <section class="other-categories" aria-label="다른 카테고리">
+      <p>다른 카테고리</p>
+      <div class="category-links grid">
+        <a id="design" href="#design">DESIGN <span>→</span></a>
+        <a id="culture" href="#culture">CULTURE <span>→</span></a>
+        <a id="photography" href="#photography">PHOTOGRAPHY <span>→</span></a>
+        <a id="architecture" href="#architecture">ARCHITECTURE <span>→</span></a>
+      </div>
+    </section>
+  </main>
+
+  <!-- 어두운 영역의 대형 푸터 -->
+  <footer class="site-footer" id="about">
+    <div class="footer-inner">
+      <div class="footer-category-list">
+        <a class="footer-category current" href="#art" data-preview="art">ART <span>{02}</span></a>
+        <a class="footer-category" href="#design" data-preview="design">DESIGN <span>{02}</span></a>
+        <a class="footer-category" href="#culture" data-preview="culture">CULTURE <span>{02}</span></a>
+        <a class="footer-category" href="#photography" data-preview="photo">PHOTOGRAPHY <span>{02}</span></a>
+        <a class="footer-category" href="#architecture" data-preview="architecture">ARCHITECTURE <span>{02}</span></a>
+      </div>
+      <img class="footer-preview" src="./assets/footer-studio.jpg" alt="독립 매거진 편집 작업이 진행 중인 스튜디오 테이블" />
+      <div class="footer-bottom-main">
+        <div class="footer-wordmark">AFTERIMAGE<span>:</span></div>
+        <aside class="subscribe-box" id="login">
+          <p>다음 흔적을 받아보기</p>
+          <button id="subscribe-button">로그인하고 알림 받기</button>
+          <small>다음 호 발행과 새로운 탐색을 받아볼 수 있어요. 아직 회원이 아니라면 회원가입 →</small>
+        </aside>
+      </div>
+      <div class="footer-meta"><span>ISSUE 001 · 2026.11</span><span>크레딧 · 이미지 출처<br>Instagram · 문의</span><a href="#top">다음 호 열람하기 →</a></div>
+    </div>
+    <div class="footer-legal"><b>AFTERIMAGE</b><span>ISSUE 001 · 2026.11 · AFTER</span><span>CATEGORIES (05)</span><a href="#top">다음 호 열람하기 ↑</a></div>
+  </footer>
+  <div class="toast" role="status" aria-live="polite"></div>
+  <script src="./script.js"></script>
+</body>
+</html>
