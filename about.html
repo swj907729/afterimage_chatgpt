@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ABOUT — AFTERIMAGE</title>
+<meta name="claude:search" content="AFTERIMAGE is a Korean art and design web magazine published issue by issue. Readers browse the current issue, five categories, past issues and full articles with photos, quotes and process notes. Black, off-white and signal-red editorial look with big condensed headlines, like a printed art zine.">
+<!-- 글꼴: Pretendard(본문) · Anton(영문 제목) · Black Han Sans(한글 제목) — assets/vendor 에 포함 -->
+<link rel="stylesheet" href="assets/vendor/fonts.css">
+<!-- 디자인 토큰(Figma 변수)과 컴포넌트 스타일 -->
+<link rel="stylesheet" href="assets/css/tokens.css">
+<link rel="stylesheet" href="assets/css/components.css">
+<!-- Tailwind CSS: 레이아웃용 유틸리티 클래스 -->
+<!-- (인터넷 연결 없이도 열리도록 Tailwind 브라우저 버전 v4.1.11 을 함께 넣었습니다) -->
+<script src="assets/vendor/tailwind-browser.js"></script>
+<style type="text/tailwindcss">
+  /* Tailwind 색·글꼴 이름을 Figma 변수에 연결 (모든 페이지 동일)
+     예) text-ink, bg-paper, border-line, font-en
+     화면 구간: md = 태블릿(768px~), lg = 데스크톱(1280px~) */
+  @theme inline {
+    --color-ink: var(--brand-ink);
+    --color-paper: var(--brand-paper);
+    --color-signal: var(--brand-signal);
+    --color-red: var(--text-red);
+    --color-muted: var(--text-muted);
+    --color-line: var(--neutral-line);
+    --color-deck: var(--neutral-deck-ground);
+    --color-concrete: var(--neutral-concrete);
+    --font-en: var(--font-display-en);
+    --font-kr: var(--font-display-kr);
+    --breakpoint-md: 768px;
+    --breakpoint-lg: 1280px;
+  }
+</style>
+</head>
+<body data-page="ABOUT">
+<a class="sr-only" href="#main">본문 바로가기</a>
+<div data-part="header"></div>
+<!-- =====================================================
+     소개 (D33 About)
+     ===================================================== -->
+<main id="main" class="container pt-16 max-md:pt-8 pb-24 max-md:pb-16">
+  <!-- 1. 큰 문장 + 미션 -->
+  <section class="grid lg:grid-cols-2 gap-12 pb-12 border-b-2 border-ink">
+    <h1 class="en leading-[.95]" style="font-size:clamp(56px, 7vw, 104px)">ART LEAVES<br>A TRACE.</h1>
+    <div class="pt-4 max-w-[460px]">
+      <p class="t-label muted">미션</p>
+      <p class="mt-3 text-[17px] leading-[1.7]">AFTERIMAGE는 작품이 끝난 다음에 남는 것들을 기록하는 독립 예술·디자인 매거진이다. 호마다 하나의 주제로 열 편의 글을 묶는다.</p>
+    </div>
+  </section>
+  <!-- 2. 편집 원칙 · 발행 방식 · 기고/문의 -->
+  <section class="grid grid-cols-3 max-md:grid-cols-1 gap-12 max-md:gap-8 pt-8">
+    <div><h2 class="text-[20px]">편집 원칙</h2><p class="t-ui mt-3" style="color:var(--brand-ink)">완성본보다 과정을, 결과보다 흔적을 먼저 본다.</p></div>
+    <div><h2 class="text-[20px]">발행 방식 — 호 단위</h2><p class="t-ui mt-3" style="color:var(--brand-ink)">1년에 네 번, 호 단위로 발행한다.</p></div>
+    <div><h2 class="text-[20px]">기고·문의</h2><p class="t-ui mt-3" style="color:var(--brand-ink)">기고 제안, 협업, 사실 정정 요청은 메일로 받는다. 답장은 일주일 안에 보낸다.</p>
+      <a class="inline-flex items-center gap-2 t-meta mt-6" style="color:var(--brand-ink)" href="mailto:hello@afterimage.kr">문의하기 <span>→</span></a></div>
+  </section>
+</main>
+<div data-part="footer"></div>
+<!-- 데이터 → 공통 부품 → 이 페이지 순서로 불러옵니다 -->
+<script src="assets/js/data.js"></script>
+<script src="assets/js/common.js"></script>
+
+</body>
+</html>

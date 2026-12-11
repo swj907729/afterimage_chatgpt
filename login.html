@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>로그인 — AFTERIMAGE</title>
+<meta name="claude:search" content="AFTERIMAGE is a Korean art and design web magazine published issue by issue. Readers browse the current issue, five categories, past issues and full articles with photos, quotes and process notes. Black, off-white and signal-red editorial look with big condensed headlines, like a printed art zine.">
+<!-- 글꼴: Pretendard(본문) · Anton(영문 제목) · Black Han Sans(한글 제목) — assets/vendor 에 포함 -->
+<link rel="stylesheet" href="assets/vendor/fonts.css">
+<!-- 디자인 토큰(Figma 변수)과 컴포넌트 스타일 -->
+<link rel="stylesheet" href="assets/css/tokens.css">
+<link rel="stylesheet" href="assets/css/components.css">
+<!-- Tailwind CSS: 레이아웃용 유틸리티 클래스 -->
+<!-- (인터넷 연결 없이도 열리도록 Tailwind 브라우저 버전 v4.1.11 을 함께 넣었습니다) -->
+<script src="assets/vendor/tailwind-browser.js"></script>
+<style type="text/tailwindcss">
+  /* Tailwind 색·글꼴 이름을 Figma 변수에 연결 (모든 페이지 동일)
+     예) text-ink, bg-paper, border-line, font-en
+     화면 구간: md = 태블릿(768px~), lg = 데스크톱(1280px~) */
+  @theme inline {
+    --color-ink: var(--brand-ink);
+    --color-paper: var(--brand-paper);
+    --color-signal: var(--brand-signal);
+    --color-red: var(--text-red);
+    --color-muted: var(--text-muted);
+    --color-line: var(--neutral-line);
+    --color-deck: var(--neutral-deck-ground);
+    --color-concrete: var(--neutral-concrete);
+    --font-en: var(--font-display-en);
+    --font-kr: var(--font-display-kr);
+    --breakpoint-md: 768px;
+    --breakpoint-lg: 1280px;
+  }
+</style>
+</head>
+<body data-page="">
+<a class="sr-only" href="#main">본문 바로가기</a>
+<div data-part="header"></div>
+<!-- 로그인 (M1) — 시안용: 아무 이메일이나 입력하면 로그인된 상태가 됩니다 -->
+<main id="main" class="container pt-10 pb-24 max-md:pb-16">
+  <div id="head"></div>
+  <div class="grid lg:grid-cols-[1fr_400px] gap-16 max-lg:gap-10 mt-10">
+    <div id="steps"></div>
+    <form class="flex flex-col gap-4" id="form" novalidate>
+      <h2 class="text-[20px]">이메일로 로그인</h2>
+      <div class="field"><label for="email">이메일</label><input class="input" id="email" type="email" placeholder="name@mail.com" required autocomplete="email"></div>
+      <div class="field"><label for="pw">비밀번호</label><input class="input" id="pw" type="password" placeholder="비밀번호 입력" required autocomplete="current-password"></div>
+      <p class="hint hidden text-[var(--text-red)]" id="err" role="alert">이메일과 비밀번호를 입력해 주세요.</p>
+      <div class="flex justify-between items-center text-[13px]">
+        <label class="flex items-center gap-2"><input type="checkbox" class="w-4 h-4 accent-[var(--brand-ink)]"> 로그인 상태 유지</label>
+        <a class="underline underline-offset-4" href="find-password.html">비밀번호 찾기</a>
+      </div>
+      <button class="btn btn-filled btn-block" style="font-size:15px">로그인</button>
+      <div id="or"></div>
+      <div class="flex flex-col gap-2" id="social"></div>
+      <p class="text-[13px] text-center mt-2 muted">아직 회원이 아니신가요? <a class="underline underline-offset-4" style="color:var(--brand-ink)" href="join.html">회원가입 →</a></p>
+    </form>
+  </div>
+</main>
+<div data-part="footer"></div>
+<!-- 데이터 → 공통 부품 → 이 페이지 순서로 불러옵니다 -->
+<script src="assets/js/data.js"></script>
+<script src="assets/js/common.js"></script>
+<script src="assets/js/member.js"></script>
+<script>
+document.getElementById('head').innerHTML = memberHead('LOGIN', '로그인', '회원이 되면 기사를 보관하고 다음 호 소식을 받아볼 수 있어요.');
+document.getElementById('steps').innerHTML = memberSteps('회원 혜택', [
+  ['기사 보관', '마음에 남은 기사를 스크랩해 보관함에 모아 둬요.'],
+  ['다음 호 알림', '새 호가 나오면 메일로 한 번 알려드려요. 회원만 받을 수 있어요.'],
+  ['어디서든 이어 읽기', '어떤 기기에서 로그인해도 보관함이 그대로 남아 있어요.']]);
+document.getElementById('or').innerHTML = orLine('또는 간편 로그인');
+document.getElementById('social').innerHTML = socialButtons();
+document.getElementById('form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const email = document.getElementById('email').value.trim(), pw = document.getElementById('pw').value;
+  if (!email || !pw) { document.getElementById('err').classList.remove('hidden'); return; }
+  fakeLogin(email);
+});
+</script>
+
+</body>
+</html>

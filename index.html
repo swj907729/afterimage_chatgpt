@@ -1,193 +1,1663 @@
 <!doctype html>
 <html lang="ko">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AFTERIMAGE — ART LEAVES A TRACE.</title>
     <meta
-      name="description"
-      content="AFTERIMAGE — 예술과 디자인의 흔적을 기록하는 독립 매거진"
+      name="claude:search"
+      content="AFTERIMAGE is a Korean art and design web magazine published issue by issue. Readers browse the current issue, five categories, past issues and full articles with photos, quotes and process notes. Black, off-white and signal-red editorial look with big condensed headlines, like a printed art zine."
     />
-    <title>ART — AFTERIMAGE</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Anton&family=Black+Han+Sans&family=Google+Sans+Flex:opsz,wght@6..144,100..900&display=swap"
-      rel="stylesheet"
-    />
-    <link rel="stylesheet" href="./styles.css" />
+    <!-- 글꼴: Pretendard(본문) · Anton(영문 제목) · Black Han Sans(한글 제목) — assets/vendor 에 포함 -->
+    <link rel="stylesheet" href="assets/vendor/fonts.css" />
+    <!-- 디자인 토큰(Figma 변수)과 컴포넌트 스타일 -->
+    <link rel="stylesheet" href="assets/css/tokens.css" />
+    <link rel="stylesheet" href="assets/css/components.css" />
+    <!-- Tailwind CSS: 레이아웃용 유틸리티 클래스 -->
+    <!-- (인터넷 연결 없이도 열리도록 Tailwind 브라우저 버전 v4.1.11 을 함께 넣었습니다) -->
+    <script src="assets/vendor/tailwind-browser.js"></script>
+    <style type="text/tailwindcss">
+      /* Tailwind 색·글꼴 이름을 Figma 변수에 연결 (모든 페이지 동일)
+     예) text-ink, bg-paper, border-line, font-en
+     화면 구간: md = 태블릿(768px~), lg = 데스크톱(1280px~) */
+      @theme inline {
+        --color-ink: var(--brand-ink);
+        --color-paper: var(--brand-paper);
+        --color-signal: var(--brand-signal);
+        --color-red: var(--text-red);
+        --color-muted: var(--text-muted);
+        --color-line: var(--neutral-line);
+        --color-deck: var(--neutral-deck-ground);
+        --color-concrete: var(--neutral-concrete);
+        --font-en: var(--font-display-en);
+        --font-kr: var(--font-display-kr);
+        --breakpoint-md: 768px;
+        --breakpoint-lg: 1280px;
+      }
+    </style>
   </head>
-  <body>
-    <!-- 상단 고정 내비게이션 -->
-    <header class="site-header">
-      <div class="header-inner mx-auto flex items-center">
-        <a class="brand" href="#top" aria-label="AFTERIMAGE 홈">AFTERIMAGE</a>
-        <button
-          class="menu-toggle"
-          aria-label="메뉴 열기"
-          aria-expanded="false"
-        >
-          ☰
-        </button>
-        <nav class="main-nav" aria-label="주요 카테고리">
-          <a class="active" href="#art">ART</a><a href="#design">DESIGN</a
-          ><a href="#culture">CULTURE</a><a href="#photography">PHOTOGRAPHY</a
-          ><a href="#architecture">ARCHITECTURE</a>
-        </nav>
-        <nav class="utility-nav" aria-label="보조 메뉴">
-          <a href="#issue">ISSUE 001</a><a href="#archive">ARCHIVE</a
-          ><a href="#about">ABOUT</a><a href="#search">검색</a><i></i
-          ><a href="#login">로그인</a>
-        </nav>
-      </div>
-    </header>
+  <body data-page="HOME">
+    <a class="sr-only" href="#main">본문 바로가기</a>
 
-    <main id="top" class="page-shell mx-auto">
-      <!-- 카테고리 타이틀 및 필터 -->
-      <section class="category-heading" id="art">
-        <div class="heading-line">
-          <h1 class="category-title">ART</h1>
-          <p>작품이 끝난 뒤에도 남는 선과 자국을 따라가는 미술</p>
-        </div>
-        <div class="filter-bar">
-          <div class="filter-group" aria-label="호수 필터">
-            <button class="filter-chip selected" data-filter="all">
-              전체 2
-            </button>
-            <button class="filter-chip" data-filter="issue">전시 1</button>
-            <button class="filter-chip" data-filter="artist">작가 1</button>
-            <button class="filter-chip muted" data-filter="modern">
-              현대미술 0
-            </button>
-            <button class="filter-chip muted" data-filter="installation">
-              설치·퍼포먼스 0
-            </button>
-          </div>
-          <div class="sort-group">
-            <button class="select-chip">호: 전체 <span>⌄</span></button>
-            <button class="select-chip">형식: 전체 <span>⌄</span></button>
-            <button class="select-chip" id="sort-button">
-              최신순 <span>⌄</span>
-            </button>
-          </div>
-        </div>
-      </section>
+    <!-- =====================================================
+     홈 (Home v8 · 조합안 — 기획서 6장면 · 홈은 헤더 없이 화면 전체를 브랜드 장면으로)
+     01 HERO        워드마크 + 망점 사진이 커지며 사진 풀블리드로       (= 메인 배너 · 홈의 머리 영역)
+     02 MANIFESTO   두 줄 문장이 서로 반대로 지나감
+     03 THIS ISSUE  이번 호 표지가 위에서 떨어지고, 기사 10편이 원형 휠로 돎 (= 기사 카드)
+     04 ALL STORIES 10편이 흩뿌려지고 가운데에 카테고리 BEST 가 차례로 옴
+     05 FOOTER      LEAVE AN AFTERIMAGE. + 카테고리 (마우스를 올리면 사진이 커서를 따라옴)
+     · 움직임은 GSAP + ScrollTrigger (assets/vendor) 로 스크롤에 맞춰 재생됩니다.
+     · 컴퓨터의 '동작 줄이기' 설정과 관계없이 항상 재생합니다 (스크립트의 reduce 값으로 끌 수 있음).
+     · 내용은 data.js 의 current 호(지금 ISSUE 001)에서 채웁니다.
+     ===================================================== -->
+    <style>
+      /* ---------- 홈 공통 ---------- */
+      .home {
+        --m: clamp(20px, 3.33vw, 64px);
+        overflow-x: clip;
+      }
+      .home section {
+        position: relative;
+        overflow: hidden;
+      }
+      .home .ph {
+        background: #2a2a28;
+      }
+      .home .ph img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .stamp {
+        border: 3px double var(--brand-signal);
+        color: var(--brand-signal);
+        padding: 8px 14px;
+        font-weight: 700;
+        font-size: 14px;
+        line-height: 1.4;
+        transform: rotate(-6deg);
+        background: rgba(247, 247, 245, 0.88);
+        white-space: nowrap;
+      }
 
-      <!-- 대표 기사 -->
-      <section class="featured" aria-label="대표 기사">
-        <a class="featured-image image-link" href="#featured-article">
-          <img
-            src="./assets/featured-art.jpg"
-            alt="거친 표면과 겹겹이 쌓인 회화 재료의 흑백 클로즈업"
-          />
-          <span class="image-caption"
-            >칠과 자국이 겹쳐 만들어진 텍스처 표면 클로즈업</span
-          >
-        </a>
-        <article class="featured-copy" id="featured-article">
-          <div class="eyebrow">
-            <b>BEST</b><span>ISSUE 001 · ART · 작가 · 인터뷰</span>
+      /* ---------- 01 HERO ---------- */
+      #hero {
+        height: 100vh;
+        background: var(--brand-paper);
+      }
+      #hBg {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 46vw;
+        height: 56vh;
+        transform: translate(-50%, -48%);
+        will-change: width, height;
+      }
+      #hBg canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+      #hero .top {
+        position: absolute;
+        top: 32px;
+        left: var(--m);
+        right: var(--m);
+        display: flex;
+        justify-content: space-between;
+        font-family: var(--font-display-en);
+        font-size: 16px;
+        letter-spacing: 0.08em;
+        z-index: 5;
+      }
+      #hero .top span:nth-child(2) {
+        color: var(--text-red);
+      }
+      #hero .wm {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 50%;
+        transform: translateY(-50%);
+        z-index: 4;
+        pointer-events: none;
+        text-align: center;
+      }
+      #hRow {
+        position: relative;
+        display: inline-block;
+        font-family: var(--font-display-en);
+        font-weight: 400;
+        font-size: clamp(76px, 16.4vw, 316px);
+        line-height: 0.86;
+        white-space: nowrap;
+        color: var(--brand-ink);
+      }
+      #hPlate {
+        position: absolute;
+        left: 0;
+        top: 0;
+        color: var(--brand-signal);
+        opacity: 0;
+      }
+      #hero .bot {
+        position: absolute;
+        left: var(--m);
+        right: var(--m);
+        bottom: 32px;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        z-index: 5;
+        gap: 24px;
+      }
+      #hero .bot .tg {
+        font-family: var(--font-display-en);
+        font-size: clamp(22px, 2vw, 40px);
+        line-height: 1;
+      }
+      #hero .bot p {
+        font-size: 14px;
+        line-height: 1.6;
+        margin-top: 8px;
+        color: var(--text-muted);
+      }
+      #hero .bot .sc {
+        font-family: var(--font-display-en);
+        font-size: 14px;
+        letter-spacing: 0.2em;
+      }
+      #hero .bot .is {
+        text-align: right;
+        font-size: 14px;
+        line-height: 1.6;
+      }
+      #hero .bot .is b {
+        display: block;
+        font-family: var(--font-display-kr);
+        font-weight: 400;
+        font-size: 24px;
+      }
+      #hM1 {
+        position: absolute;
+        left: var(--m);
+        bottom: 110px;
+        font-family: var(--font-display-en);
+        font-size: clamp(44px, 7vw, 136px);
+        line-height: 0.9;
+        opacity: 0;
+        z-index: 5;
+        color: var(--brand-paper);
+      }
+
+      /* ---------- 02 MANIFESTO ---------- */
+      #mani {
+        height: 100vh;
+        background: var(--brand-ink);
+        color: var(--brand-paper);
+      }
+      #mani .img {
+        position: absolute;
+        right: var(--m);
+        top: 12vh;
+        width: 22vw;
+        aspect-ratio: 3 / 4;
+        z-index: 1;
+      }
+      #mani .img img {
+        filter: grayscale(1) contrast(1.2);
+      }
+      #mani .img::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: var(--brand-signal);
+        mix-blend-mode: multiply;
+      }
+      .ml {
+        position: absolute;
+        left: 0;
+        top: 50%;
+        font-family: var(--font-display-en);
+        font-size: clamp(80px, 15vw, 300px);
+        line-height: 0.9;
+        white-space: nowrap;
+        z-index: 3;
+        will-change: transform;
+      }
+      .ml span {
+        margin-right: 0.18em;
+      }
+      .ml .rm {
+        color: var(--brand-signal);
+      }
+      #mani .kr {
+        position: absolute;
+        left: var(--m);
+        bottom: 40px;
+        z-index: 3;
+        font-size: 15px;
+        line-height: 1.6;
+        color: var(--dark-muted);
+      }
+      #mani .kr b {
+        display: block;
+        font-family: var(--font-display-kr);
+        font-weight: 400;
+        font-size: 28px;
+        color: var(--brand-paper);
+      }
+
+      /* ---------- 03 THIS ISSUE ---------- */
+      #issue {
+        height: 100vh;
+        background: var(--brand-paper);
+      }
+      #issue .hd {
+        position: absolute;
+        top: 32px;
+        left: var(--m);
+        right: var(--m);
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        z-index: 20;
+      }
+      #issue .hd h2,
+      #all .hd h2 {
+        font-family: var(--font-display-en);
+        font-weight: 400;
+        font-size: clamp(32px, 3.4vw, 64px);
+        line-height: 1;
+      }
+      #issue .hd span {
+        font-size: 14px;
+        color: var(--text-muted);
+      }
+      #cover {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: min(34vw, 620px);
+        height: 72vh;
+        margin-left: calc(min(34vw, 620px) / -2);
+        margin-top: -36vh;
+        background: var(--brand-ink);
+        color: var(--brand-paper);
+        padding: 28px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        z-index: 2;
+        will-change: transform, filter, opacity;
+      }
+      #cover .ph {
+        position: absolute;
+        inset: 0;
+        z-index: 0;
+      }
+      #cover .ph img {
+        filter: grayscale(1) brightness(0.6);
+      }
+      #cover > *:not(.ph) {
+        position: relative;
+        z-index: 1;
+      }
+      #cover .no {
+        font-family: var(--font-display-en);
+        font-size: clamp(110px, 10vw, 200px);
+        line-height: 0.82;
+        position: relative;
+      }
+      #cover .no .g {
+        position: absolute;
+        left: 10px;
+        top: -8px;
+        color: var(--brand-signal);
+        opacity: 0.6;
+      }
+      #cover .no .k {
+        position: relative;
+      }
+      #cover .tt {
+        font-family: var(--font-display-kr);
+        font-size: clamp(36px, 3vw, 60px);
+        line-height: 1.12;
+        margin-top: 12px;
+      }
+      #cover .ft {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        font-size: 14px;
+        border-top: 1px solid rgba(247, 247, 245, 0.5);
+        padding-top: 12px;
+      }
+      #cover .stamp {
+        position: absolute;
+        right: 24px;
+        top: 28px;
+      }
+      .wl {
+        position: absolute;
+        z-index: 15;
+        display: flex;
+        justify-content: space-between;
+        font-size: clamp(18px, 1.4vw, 26px);
+        pointer-events: none;
+        opacity: 0;
+      }
+      .wl b {
+        font-weight: 500;
+      }
+      #wheel {
+        position: absolute;
+        inset: 0;
+        z-index: 10;
+      }
+      .wc {
+        position: absolute;
+        left: 0;
+        top: 0;
+        background: var(--brand-ink);
+        padding: clamp(12px, 1.4vw, 26px);
+        will-change: transform;
+        transform-origin: 50% 50%;
+        display: block;
+      }
+      .wc .in {
+        width: 100%;
+        height: 100%;
+        background: var(--brand-paper);
+        display: grid;
+        grid-template-columns: 1.1fr 1fr;
+        overflow: hidden;
+      }
+      .wc .ph img {
+        filter: grayscale(1);
+      }
+      .wc .tx {
+        padding: clamp(10px, 1.1vw, 22px);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+      .wc .n {
+        font-family: var(--font-display-en);
+        font-size: clamp(40px, 3.4vw, 68px);
+        line-height: 0.9;
+      }
+      .wc .k {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--text-red);
+        letter-spacing: 0.05em;
+        margin-top: 6px;
+      }
+      .wc h3 {
+        font-family: var(--font-display-kr);
+        font-weight: 400;
+        font-size: clamp(18px, 1.6vw, 30px);
+        line-height: 1.2;
+      }
+      .wc p {
+        font-size: 13px;
+        color: var(--text-muted);
+      }
+      .wnav {
+        position: absolute;
+        left: 50%;
+        bottom: 24px;
+        transform: translateX(-50%);
+        display: flex;
+        gap: 10px;
+        z-index: 20;
+        opacity: 0;
+      }
+      .wnav button {
+        font-size: 16px;
+        border-bottom: 1px solid var(--neutral-line);
+        color: var(--dark-muted);
+        padding: 6px 12px;
+        min-width: 48px;
+        min-height: 44px;
+      }
+      .wnav button.on {
+        color: var(--brand-ink);
+        border-bottom: 2px solid var(--brand-ink);
+        font-weight: 600;
+      }
+
+      /* ---------- 04 ALL STORIES ---------- */
+      #all {
+        height: 100vh;
+        background: var(--brand-paper);
+      }
+      #all .hd {
+        position: absolute;
+        top: 32px;
+        left: var(--m);
+        z-index: 200;
+      }
+      #all .hd span {
+        display: block;
+        font-size: 14px;
+        color: var(--text-muted);
+        margin-top: 8px;
+      }
+      #deck {
+        position: absolute;
+        inset: 0;
+        --cw: 16em;
+        --bw: 0.5em;
+      }
+      @media (min-width: 768px) {
+        #deck {
+          --cw: 22em;
+          --bw: 0.625em;
+        }
+      }
+      @media (min-width: 1280px) {
+        #deck {
+          --cw: 28em;
+          --bw: 0.75em;
+        }
+      }
+      @media (min-width: 1536px) {
+        #deck {
+          --cw: 32.5em;
+          --bw: 0.875em;
+        }
+      }
+      .dkw {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 0;
+        height: 0;
+        will-change: transform;
+      }
+      .dk {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: var(--cw);
+        aspect-ratio: 4 / 3;
+        background: var(--dark-surface);
+        border: var(--bw) solid var(--dark-surface);
+        will-change: transform, opacity;
+        display: block;
+        overflow: visible;
+      }
+      .dk .ph {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+      }
+      .dk .ph img {
+        filter: grayscale(1) brightness(0.95) contrast(0.65);
+        transition: filter 0.4s;
+      }
+      .dk.active .ph img {
+        filter: grayscale(1) contrast(1.05);
+      }
+      .dk .cp {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: var(--dark-surface);
+        color: var(--dark-caption);
+        font-size: 12px;
+        padding: 6px 8px 0;
+        display: flex;
+        gap: 8px;
+        align-items: baseline;
+        white-space: nowrap;
+        overflow: hidden;
+      }
+      .dk .cp b {
+        font-family: var(--font-display-en);
+        font-weight: 400;
+        font-size: 14px;
+        color: var(--brand-paper);
+      }
+      .dk.active .cp {
+        font-size: 14px;
+        color: var(--brand-paper);
+      }
+      .dk .stamp {
+        position: absolute;
+        right: -24px;
+        top: -30px;
+        z-index: 3;
+        font-size: 13px;
+        padding: 8px 16px;
+        text-align: center;
+        opacity: 0;
+        transform: rotate(14deg) scale(1.8);
+        pointer-events: none;
+      }
+      .dk .stamp b {
+        display: block;
+        font-family: var(--font-display-en);
+        font-weight: 400;
+        font-size: clamp(28px, 2vw, 40px);
+        line-height: 1;
+        letter-spacing: 0.06em;
+      }
+      .dk.active .stamp {
+        animation: stampIn 0.32s 0.35s cubic-bezier(0.3, 1.6, 0.5, 1) forwards;
+      }
+      @keyframes stampIn {
+        to {
+          opacity: 1;
+          transform: rotate(14deg) scale(1);
+        }
+      }
+      .bl {
+        position: absolute;
+        right: calc(2rem + 16px);
+        bottom: 2rem;
+        max-width: calc(100% - 4rem);
+        z-index: 200;
+        display: flex;
+        gap: 4rem;
+        align-items: baseline;
+        font-size: clamp(20px, 1.5vw, 24px);
+        font-weight: 500;
+        line-height: 1;
+        opacity: 0;
+      }
+      .cs {
+        display: grid;
+        overflow: clip;
+      }
+      .cs > span {
+        grid-area: 1 / 1;
+        white-space: nowrap;
+      }
+      .cs .c {
+        display: inline-block;
+        will-change: transform;
+      }
+
+      /* ---------- 05 FOOTER ---------- */
+      #ft {
+        padding: 120px var(--m) 32px;
+        background: var(--brand-ink);
+        color: var(--brand-paper);
+      }
+      .lv {
+        position: relative;
+        font-family: var(--font-display-en);
+        line-height: 0.86;
+        white-space: nowrap;
+      }
+      .lv .a1 {
+        display: block;
+        font-size: clamp(64px, 13vw, 250px);
+      }
+      .lv .a2 {
+        display: block;
+        font-size: clamp(64px, 16.4vw, 316px);
+        position: relative;
+      }
+      .lv .a2 .g {
+        position: absolute;
+        left: 0;
+        top: 0;
+        color: var(--brand-signal);
+        opacity: 0;
+      }
+      .lv .a2 .k {
+        position: relative;
+      }
+      .fcat {
+        margin-top: 72px;
+        border-top: 1px solid var(--dark-line);
+      }
+      .fcat a {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 14px 0;
+        border-bottom: 1px solid var(--dark-line);
+        font-family: var(--font-display-en);
+        font-size: clamp(30px, 3.2vw, 60px);
+        line-height: 1;
+      }
+      .fcat a span {
+        font-size: 15px;
+        color: var(--dark-muted);
+      }
+      .fcat a:hover {
+        color: var(--brand-signal);
+      }
+      .fcur {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 200px;
+        height: 140px;
+        pointer-events: none;
+        z-index: 80;
+        opacity: 0;
+        transform: translate(-50%, -50%) rotate(-4deg);
+        transition: opacity 0.15s;
+      }
+      .fcur.on {
+        opacity: 1;
+      }
+      .fbot {
+        display: grid;
+        grid-template-columns: 2fr 1fr 1fr 1fr;
+        gap: 24px;
+        margin-top: 64px;
+        font-size: 14px;
+        color: var(--dark-muted);
+        line-height: 1.8;
+      }
+      .fbot b {
+        display: block;
+        color: var(--brand-paper);
+        font-family: var(--font-display-en);
+        font-weight: 400;
+        font-size: 16px;
+        letter-spacing: 0.06em;
+        margin-bottom: 6px;
+      }
+      .fbot a:hover {
+        color: var(--brand-paper);
+      }
+      .alert {
+        border: 1px solid var(--dark-line);
+        padding: 20px;
+      }
+      .alert a.go {
+        display: inline-block;
+        margin-top: 12px;
+        background: var(--brand-paper);
+        color: var(--brand-ink);
+        padding: 12px 18px;
+        font-weight: 700;
+      }
+      .alert a.go:hover {
+        background: var(--brand-signal);
+        color: var(--brand-paper);
+      }
+      .copy {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 56px;
+        padding-top: 14px;
+        border-top: 1px solid var(--dark-line);
+        font-size: 13px;
+        color: var(--dark-muted);
+      }
+
+      /* ---------- 태블릿 (768–1279) ---------- */
+      @media (min-width: 768px) and (max-width: 1279px) {
+        #cover {
+          width: 52vw;
+          margin-left: -26vw;
+        }
+        .fbot {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+      /* ---------- 모바일 (767 이하) ---------- */
+      @media (max-width: 767px) {
+        #hero .top {
+          font-size: 13px;
+          top: 20px;
+        }
+        #hero .bot {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 10px;
+          bottom: 24px;
+        }
+        #hero .bot .is {
+          text-align: left;
+        }
+        #hero .bot .sc {
+          display: none;
+        }
+        #hBg {
+          width: 78vw;
+          height: 42vh;
+        }
+        .ml {
+          font-size: 24vw;
+        }
+        #mani .img {
+          width: 40vw;
+          top: 10vh;
+        }
+        #mani .kr {
+          display: none;
+        }
+        #issue .hd span,
+        #all .hd span {
+          display: none;
+        }
+        #cover {
+          width: 78vw;
+          margin-left: -39vw;
+          height: 62vh;
+          margin-top: -31vh;
+          padding: 20px;
+        }
+        .wc .in {
+          grid-template-columns: 1fr;
+          grid-template-rows: 1fr auto;
+        }
+        .wc .tx {
+          padding: 10px;
+        }
+        .wc .n {
+          font-size: 32px;
+        }
+        .wnav {
+          gap: 2px;
+          bottom: 16px;
+        }
+        .wnav button {
+          min-width: 0;
+          padding: 6px;
+          font-size: 13px;
+        }
+        .bl {
+          left: var(--m);
+          right: var(--m);
+          justify-content: space-between;
+          bottom: 20px;
+          gap: 12px;
+          font-size: 16px;
+        }
+        .fbot {
+          grid-template-columns: 1fr 1fr;
+        }
+        .alert {
+          grid-column: 1 / -1;
+        }
+        .copy {
+          flex-direction: column;
+          gap: 6px;
+        }
+      }
+
+      /* ---------- 동작 줄이기: 움직임 없이 각 장면의 마지막 모습으로 ---------- */
+      body.reduce #hM1 {
+        opacity: 1;
+        color: var(--brand-ink);
+        position: relative;
+        left: auto;
+        bottom: auto;
+        padding: 0 var(--m);
+      }
+      body.reduce #hero {
+        height: auto;
+        min-height: 100vh;
+      }
+      body.reduce .ml {
+        position: relative;
+        top: auto;
+        white-space: normal;
+        font-size: clamp(48px, 8vw, 140px);
+        padding: 0 var(--m);
+      }
+      body.reduce #mani {
+        height: auto;
+        padding: 120px 0;
+      }
+      body.reduce #mani .img {
+        display: none;
+      }
+      body.reduce #mani .kr {
+        position: relative;
+        left: auto;
+        bottom: auto;
+        padding: 32px var(--m) 0;
+      }
+      body.reduce #issue,
+      body.reduce #all {
+        height: auto;
+        padding: 110px var(--m) 80px;
+      }
+      body.reduce #cover {
+        position: relative;
+        left: auto;
+        top: auto;
+        margin: 0 0 40px;
+        width: min(560px, 100%);
+      }
+      body.reduce #wheel {
+        position: relative;
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 20px;
+      }
+      body.reduce .wc {
+        position: relative;
+        transform: none !important;
+        width: auto !important;
+        height: 240px !important;
+        opacity: 1 !important;
+      }
+      body.reduce .wl,
+      body.reduce .wnav {
+        display: none;
+      }
+      body.reduce #deck {
+        position: relative;
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+        gap: 32px;
+        margin-top: 40px;
+      }
+      body.reduce .dkw {
+        position: relative;
+        left: auto;
+        top: auto;
+        width: auto;
+        height: auto;
+        transform: none !important;
+      }
+      body.reduce .dk {
+        position: relative;
+        width: 100%;
+        transform: none !important;
+        opacity: 1 !important;
+      }
+      body.reduce .dk .stamp {
+        opacity: 1;
+        transform: rotate(14deg);
+      }
+      body.reduce .bl {
+        display: none;
+      }
+      body.reduce .lv .a2 .g {
+        opacity: 0.6;
+        transform: translate(10px, -8px);
+      }
+    </style>
+
+    <div class="home">
+      <main id="main">
+        <!-- 01 HERO: 메인 배너 (홈에는 별도 헤더가 없고 이 윗줄이 머리 역할) -->
+        <section id="hero" aria-label="AFTERIMAGE 첫 화면">
+          <div id="hBg">
+            <canvas id="hHt" role="img" aria-label="이번 호 대표 사진"></canvas>
           </div>
-          <h2>지운 자리에 남은 선</h2>
-          <p>
-            화가 윤서해는 그림을 그리는 시간보다 지우는 시간이 길다. 덧칠과 소거
-            속에서 발견되는 여백과 자국의 물질성을 기록했다.
+          <header class="top" id="hTop"></header>
+          <div class="wm">
+            <h1 id="hRow">
+              <!-- <span id="hPlate" aria-hidden="true">AFTERIMAGE</span>AFTERIMAGE -->
+            </h1>
+          </div>
+          <div class="bot" id="hBot">
+            <div>
+              <!-- <div class="tg">ART LEAVES A TRACE.</div> -->
+              <!-- <p>
+                작품이 지나간 뒤에도 남는 것들을 기록하는<br />독립 예술·디자인
+                매거진
+              </p> -->
+            </div>
+            <!-- <a class="sc" href="#mani">SCROLL ↓</a> -->
+            <a class="is" id="hIssue"></a>
+          </div>
+          <div id="hM1" aria-hidden="true">ART IS NEVER STATIC.</div>
+        </section>
+
+        <!-- 02 MANIFESTO -->
+        <section id="mani" aria-label="매니페스토">
+          <div class="img ph" id="mI"></div>
+          <p class="ml" id="l1">
+            <span>ART</span><span>IS</span><span>NEVER</span
+            ><span>STATIC.</span>
           </p>
-          <a class="read-link" href="#article-list">읽기 <span>→</span></a>
-        </article>
-      </section>
-
-      <!-- 기사 목록 -->
-      <section class="article-section" id="article-list">
-        <div class="section-heading">
-          <h2>ALL <span>(02)</span></h2>
-          <p>모든 호 · 최신순</p>
-        </div>
-        <article class="article-row" data-kind="issue">
-          <div class="article-index">
-            <strong>{001}</strong><time datetime="2026-11">2026.11</time>
+          <p class="ml" id="l2">
+            <span>WHAT</span><span class="rm">REMAINS</span><span>IS</span
+            ><span>WHAT</span><span>MATTERS.</span>
+          </p>
+          <div class="kr">
+            <b>남는 것이 중요한 것이다.</b>AFTERIMAGE는 작품이 끝난 다음에 남는
+            흔적을 모읍니다.
           </div>
-          <a class="article-thumb image-link" href="#article-001"
-            ><img
-              src="./assets/article-gallery.jpg"
-              alt="비어 있는 흰색 전시 공간"
-            /><span class="image-caption"
-              >작품이 걷힌 흰 갤러리의 벽과 자국</span
-            ></a
-          >
-          <div class="article-info" id="article-001">
-            <p class="article-meta"><span>전시</span> · 리뷰</p>
-            <h3>빈 벽이 전시가 될 때</h3>
-            <p class="article-desc">
-              작품을 모두 걷어낸 뒤 또 자국만 남긴 전시 《철수 이후》를 ...
-            </p>
-            <small>글 마도경</small>
+        </section>
+
+        <!-- 03 THIS ISSUE: 이번 호 표지 + 기사 카드 휠 -->
+        <section id="issue" aria-label="이번 호">
+          <div class="hd">
+            <h2>THIS ISSUE</h2>
+            <span id="iMeta"></span>
           </div>
-          <a class="row-read" href="#article-001">읽기 <span>→</span></a>
-        </article>
-      </section>
+          <a id="cover" aria-label="이번 호 표지 — 목차 보기"></a>
+          <div class="wl" id="wl">
+            <b id="wlL"></b><b id="wlR">ARTICLE 01</b>
+          </div>
+          <div id="wheel"></div>
+          <nav class="wnav" id="wnav" aria-label="기사 번호"></nav>
+        </section>
 
-      <!-- 다른 카테고리 -->
-      <section class="other-categories" aria-label="다른 카테고리">
-        <p>다른 카테고리</p>
-        <div class="category-links grid">
-          <a id="design" href="#design">DESIGN <span>→</span></a>
-          <a id="culture" href="#culture">CULTURE <span>→</span></a>
-          <a id="photography" href="#photography">PHOTOGRAPHY <span>→</span></a>
-          <a id="architecture" href="#architecture"
-            >ARCHITECTURE <span>→</span></a
-          >
-        </div>
-      </section>
-    </main>
+        <!-- 04 ALL STORIES: 이번 호 전체 기사 · 가운데는 카테고리 BEST -->
+        <section id="all" aria-label="전체 기사">
+          <div class="hd">
+            <h2>ALL STORIES</h2>
+            <span id="aMeta"></span>
+          </div>
+          <div id="deck"></div>
+          <div class="bl" id="bl">
+            <span>AFTERIMAGE</span><span class="cs" id="cs"><span></span></span>
+          </div>
+        </section>
+      </main>
 
-    <!-- 어두운 영역의 대형 푸터 -->
-    <footer class="site-footer" id="about">
-      <div class="footer-inner">
-        <div class="footer-category-list">
-          <a class="footer-category current" href="#art" data-preview="art"
-            >ART <span>{02}</span></a
+      <!-- 05 FOOTER (홈 전용 · 확정안) -->
+      <footer id="ft">
+        <p class="lv" aria-label="LEAVE AN AFTERIMAGE.">
+          <span class="a1" id="lv1" aria-hidden="true">LEAVE AN</span
+          ><span class="a2" id="lv2" aria-hidden="true"
+            ><span class="g" id="lvG">AFTERIMAGE.</span
+            ><span class="k">AFTERIMAGE.</span></span
           >
-          <a class="footer-category" href="#design" data-preview="design"
-            >DESIGN <span>{02}</span></a
-          >
-          <a class="footer-category" href="#culture" data-preview="culture"
-            >CULTURE <span>{02}</span></a
-          >
-          <a class="footer-category" href="#photography" data-preview="photo"
-            >PHOTOGRAPHY <span>{02}</span></a
-          >
-          <a
-            class="footer-category"
-            href="#architecture"
-            data-preview="architecture"
-            >ARCHITECTURE <span>{02}</span></a
-          >
+        </p>
+        <nav class="fcat" id="fcat" aria-label="카테고리"></nav>
+        <div class="fbot">
+          <div class="alert" id="fAlert"></div>
+          <div>
+            <b>ABOUT</b><a class="block" href="about.html">매거진 소개</a
+            ><a class="block" href="about.html">편집부</a
+            ><a class="block" href="about.html">크레딧 · 이미지 출처</a>
+          </div>
+          <div>
+            <b>ARCHIVE</b><a class="block" id="fIssue"></a
+            ><a class="block" href="archive.html">지난 호 보기</a>
+          </div>
+          <div>
+            <b>CONTACT / SOCIAL</b
+            ><a class="block" href="mailto:hello@afterimage.kr">문의</a
+            ><a class="block" href="about.html">Instagram</a
+            ><a class="block" href="search.html">검색</a>
+          </div>
         </div>
-        <!-- <img class="footer-preview" src="./assets/footer-studio.jpg" alt="독립 매거진 편집 작업이 진행 중인 스튜디오 테이블" /> -->
-        <div class="footer-bottom-main">
-          <div class="footer-wordmark">AFTERIMAGE<span>:</span></div>
-          <aside class="subscribe-box" id="login">
-            <p>다음 흔적을 받아보기</p>
-            <button id="subscribe-button">로그인하고 알림 받기</button>
-            <small
-              >다음 호 발행과 새로운 탐색을 받아볼 수 있어요. 아직 회원이
-              아니라면 회원가입 →</small
-            >
-          </aside>
+        <div class="copy">
+          <span>AFTERIMAGE · ART LEAVES A TRACE.</span
+          ><span>© 2026 AFTERIMAGE</span>
         </div>
-        <div class="footer-meta">
-          <span>ISSUE 001 · 2026.11</span
-          ><span>크레딧 · 이미지 출처<br />Instagram · 문의</span
-          ><a href="#top">다음 호 열람하기 →</a>
-        </div>
+      </footer>
+      <div class="fcur ph" id="fcur" aria-hidden="true">
+        <img id="fcurI" alt="" />
       </div>
-      <div class="footer-legal">
-        <b>AFTERIMAGE</b><span>ISSUE 001 · 2026.11 · AFTER</span
-        ><span>CATEGORIES (05)</span><a href="#top">다음 호 열람하기 ↑</a>
-      </div>
-    </footer>
-    <div class="toast" role="status" aria-live="polite"></div>
-    <script src="./script.js"></script>
+    </div>
+
+    <!-- 스크롤 애니메이션 라이브러리 (GSAP 3.12.5 · ScrollTrigger) -->
+    <script src="assets/vendor/gsap.min.js"></script>
+    <script src="assets/vendor/ScrollTrigger.min.js"></script>
+
+    <!-- 데이터 → 공통 부품 → 이 페이지 순서로 불러옵니다 -->
+    <script src="assets/js/data.js"></script>
+    <script src="assets/js/common.js"></script>
+    <script>
+      /* =========================================================
+   1. 내용 채우기 (data.js 의 이번 호)
+   ========================================================= */
+      const $ = (id) => document.getElementById(id);
+      /* 스크롤 대상: 보통은 브라우저 창(window).
+   다른 화면 안(iframe, 예: 미리보기 창)에 들어가 있으면 창이 스크롤되지 않으므로
+   v8 시안처럼 화면 전체를 덮는 자체 스크롤 영역(#scroller)을 만들어 씁니다. */
+      let SC = window;
+      if (window.self !== window.top) {
+        const box = document.createElement("div");
+        box.id = "scroller";
+        box.style.cssText =
+          "position:fixed;inset:0;overflow-y:auto;overflow-x:hidden;overflow-anchor:none;-webkit-overflow-scrolling:touch";
+        const home = document.querySelector(".home");
+        home.parentNode.insertBefore(box, home);
+        box.appendChild(home);
+        document.documentElement.style.overflow = "hidden";
+        document.body.style.overflow = "hidden";
+        SC = box;
+      }
+      const I = issueOf(CURRENT);
+      const A = articlesOf(CURRENT);
+      const IMG = A.map((a) => a.homeImg || a.thumb); // 홈에 놓인 사진 (없으면 회색)
+      const imgTag = (src) => (src ? `<img src="${esc(src)}" alt="">` : "");
+
+      $("hTop").innerHTML =
+        `<span>VOL. ${CURRENT}</span><span>ART MAGAZINE</span><span>${esc(I.date)}</span>`;
+      $("hIssue").href = URL_.issue(CURRENT);
+      $("hIssue").innerHTML =
+        `ISSUE ${CURRENT} · ${esc(I.date)}<b>${esc(I.title)} / ${esc(I.titleKr)}</b>`;
+      $("mI").innerHTML = imgTag(I.maniImg);
+      $("iMeta").textContent =
+        `ISSUE ${CURRENT} · ${I.title} / ${I.titleKr} · ${A.length}편`;
+      $("wlL").textContent = `ISSUE ${CURRENT} · ${I.title}`;
+      $("aMeta").textContent =
+        `이번 호 전체 ${A.length}편 · 가운데는 카테고리 BEST`;
+
+      // 표지
+      const cover = $("cover");
+      cover.href = URL_.issue(CURRENT);
+      cover.innerHTML = `
+  <div class="ph">${imgTag(I.cover)}</div>
+  <div class="stamp">ISSUE ${CURRENT}<br>${esc(I.date)} 발행</div>
+  <div><div class="no"><span class="g" aria-hidden="true">${CURRENT}</span><span class="k">${CURRENT}</span></div><div class="tt">${esc(I.title)}<br>${esc(I.titleKr)}</div></div>
+  <div class="ft"><span>${esc(I.titleKr)} · ${A.length}편</span><span>${esc(I.editor)}</span></div>`;
+
+      // 휠 카드 10장 + 번호 버튼
+      const wheel = $("wheel"),
+        wnav = $("wnav");
+      A.forEach((a, i) => {
+        const el = document.createElement("a");
+        el.className = "wc";
+        el.href = URL_.article(a);
+        el.innerHTML = `<div class="in"><div class="ph">${imgTag(IMG[i])}</div><div class="tx"><div><div class="n">${a.no}</div><div class="k">${a.cat}</div></div><div><h3>${esc(a.title)}</h3><p>${esc(a.sub)}</p></div></div></div>`;
+        wheel.appendChild(el);
+        const b = document.createElement("button");
+        b.type = "button";
+        b.textContent = a.no;
+        b.onclick = () => goWheel(i);
+        wnav.appendChild(b);
+      });
+      const wcs = [...wheel.children],
+        wbs = [...wnav.children];
+
+      // 흩뿌림 카드 10장 — 카테고리 BEST(각 카테고리 첫 기사)에는 도장
+      const BEST = D.categories
+        .map((c) =>
+          A.findIndex(
+            (a) =>
+              a.cat === c.key && a.issue === c.best[0] && a.no === c.best[1],
+          ),
+        )
+        .filter((i) => i >= 0);
+      const deck = $("deck");
+      A.forEach((a, i) => {
+        const w = document.createElement("div");
+        w.className = "dkw";
+        w.innerHTML = `<a class="dk" href="${URL_.article(a)}" aria-label="${a.no} ${esc(a.title)}">
+    ${BEST.includes(i) ? `<div class="stamp"><b>BEST</b>${a.cat} · ISSUE ${CURRENT}</div>` : ""}
+    <div class="ph">${imgTag(IMG[i])}</div><div class="cp"><b>${a.no}</b>${a.cat} · ${esc(a.title)} · ${esc(a.sub)}</div></a>`;
+        deck.appendChild(w);
+      });
+      const dkws = [...deck.children],
+        dks = dkws.map((w) => w.firstElementChild);
+      const capOf = (b) => `BEST ${A[BEST[b]].no} · ${A[BEST[b]].cat}`;
+      $("cs").firstElementChild.textContent = BEST.length ? capOf(0) : "";
+
+      // 푸터: 카테고리 줄 (마우스를 올리면 그 카테고리 BEST 사진이 커서를 따라옴)
+      const fcur = $("fcur"),
+        fcurI = $("fcurI");
+      const count = (key) =>
+        String(
+          D.articles.filter((a) => a.cat === key && a.issue <= CURRENT).length,
+        ).padStart(2, "0");
+      D.categories.forEach((c, i) => {
+        const a = document.createElement("a");
+        a.href = URL_.category(c.slug);
+        a.innerHTML = `${c.key}<span>{${count(c.key)}}</span>`;
+        const src = BEST[i] >= 0 ? IMG[BEST[i]] : null;
+        a.onmouseenter = () => {
+          if (!src) return;
+          fcurI.src = src;
+          fcur.classList.add("on");
+        };
+        a.onmouseleave = () => fcur.classList.remove("on");
+        $("fcat").appendChild(a);
+      });
+      addEventListener("mousemove", (e) => {
+        fcur.style.left = e.clientX + "px";
+        fcur.style.top = e.clientY + "px";
+      });
+      $("fAlert").innerHTML =
+        `<b>NEXT ISSUE</b>다음 호 알림은 회원만 받을 수 있어요.<br><a class="go" href="${isLoggedIn() ? "my.html#alert" : "login.html"}">${isLoggedIn() ? "알림 설정 보기 →" : "로그인하고 알림 받기 →"}</a>`;
+      $("fIssue").href = URL_.issue(CURRENT);
+      $("fIssue").textContent = `ISSUE ${CURRENT} · ${I.date}`;
+
+      /* =========================================================
+   2. HERO 망점(하프톤) 사진 — 스크롤하면 점이 작아지며 사진이 드러남
+   ※ 파일을 더블클릭해 열면(file://) 브라우저 보안 때문에 망점 대신 흑백 사진으로 보입니다.
+     VS Code Live Server 같은 로컬 서버로 열면 망점까지 보입니다.
+   ========================================================= */
+      const ht = $("hHt");
+      let htD = null;
+      const heroImg = new Image();
+      function htSetup() {
+        const r = ht.getBoundingClientRect(),
+          d = Math.min(devicePixelRatio || 1, 2);
+        ht.width = Math.max(2, (r.width * d) | 0);
+        ht.height = Math.max(2, (r.height * d) | 0);
+        if (!heroImg.complete || !heroImg.naturalWidth) {
+          htD = null;
+          return;
+        }
+        const s = document.createElement("canvas");
+        s.width = ht.width;
+        s.height = ht.height;
+        const x = s.getContext("2d");
+        const ir = heroImg.naturalWidth / heroImg.naturalHeight,
+          cr = s.width / s.height; // 가운데를 꽉 채우게 자르기
+        let sw = heroImg.naturalWidth,
+          sh = heroImg.naturalHeight,
+          ox = 0,
+          oy = 0;
+        if (ir > cr) {
+          sw = sh * cr;
+          ox = (heroImg.naturalWidth - sw) / 2;
+        } else {
+          sh = sw / cr;
+          oy = (heroImg.naturalHeight - sh) / 2;
+        }
+        x.drawImage(heroImg, ox, oy, sw, sh, 0, 0, s.width, s.height);
+        let data = null;
+        try {
+          data = x.getImageData(0, 0, s.width, s.height).data;
+        } catch (e) {
+          data = null;
+        }
+        htD = { src: s, d: data };
+      }
+      function halftone(cell, mix) {
+        const x = ht.getContext("2d"),
+          w = ht.width,
+          h = ht.height;
+        x.globalAlpha = 1;
+        x.fillStyle = "#F7F7F5";
+        x.fillRect(0, 0, w, h);
+        if (!htD) {
+          x.fillStyle = "#EEEEEB";
+          x.fillRect(0, 0, w, h);
+          return;
+        } // 사진이 없으면 회색 면
+        if (!htD.d) mix = 1; // 망점을 못 그리면 사진만
+        if (mix < 1) {
+          const D_ = htD.d,
+            c = Math.max(3, cell);
+          x.fillStyle = "#171717";
+          for (let y = c / 2; y < h; y += c)
+            for (let xx = c / 2; xx < w; xx += c) {
+              const i = ((y | 0) * w + (xx | 0)) * 4,
+                l = (D_[i] * 0.3 + D_[i + 1] * 0.59 + D_[i + 2] * 0.11) / 255,
+                r = (1 - l) * c * 0.6;
+              if (r > 0.4) {
+                x.beginPath();
+                x.arc(xx, y, r, 0, 6.283);
+                x.fill();
+              }
+            }
+        }
+        if (mix > 0) {
+          x.globalAlpha = mix;
+          x.filter = "grayscale(1)";
+          x.drawImage(htD.src, 0, 0);
+          x.filter = "none";
+          x.globalAlpha = 1;
+        }
+      }
+      let htLast = -1;
+      function htAt(p) {
+        const cell = 42 - 39 * Math.min(1, p / 0.7),
+          mix = Math.max(0, (p - 0.62) / 0.2);
+        const key = Math.round(cell * 4) + "|" + mix.toFixed(2);
+        if (key !== htLast) {
+          htLast = key;
+          halftone(cell, mix);
+        }
+      }
+
+      /* =========================================================
+   3. 휠 배치: k번째 카드를 가운데로, 나머지는 큰 원을 따라 기울어짐
+   ========================================================= */
+      const mobile = () => innerWidth < 768;
+      let wk = 0;
+      function layoutWheel(k) {
+        wk = k;
+        const W = innerWidth,
+          H = innerHeight,
+          M = mobile();
+        const cw = M ? W * 0.74 : Math.min(600, Math.max(380, W * 0.31)),
+          ch = cw * (M ? 1.05 : 0.68);
+        const R = M ? W * 1.9 : W * 1.08,
+          step = ((M ? 20 : 16) * Math.PI) / 180,
+          cx = W / 2,
+          cy = H * (M ? 0.5 : 0.53);
+        wcs.forEach((c, i) => {
+          const d = i - k,
+            a = d * step,
+            x = cx + R * Math.sin(a) - cw / 2,
+            y = cy + R * (1 - Math.cos(a)) - ch / 2;
+          c.style.width = cw + "px";
+          c.style.height = ch + "px";
+          c.style.transform = `translate(${x}px,${y}px) rotate(${a}rad)`;
+          const ad = Math.abs(d);
+          c.style.zIndex = 100 - Math.round(ad * 10);
+          c.style.opacity = ad > 4.2 ? 0 : 1;
+          c.querySelector(".in").style.filter =
+            `brightness(${1 - Math.min(0.45, ad * 0.16)})`;
+        });
+        const wl = $("wl");
+        wl.style.left = cx - cw / 2 + "px";
+        wl.style.width = cw + "px";
+        wl.style.top = cy - ch / 2 - (M ? 34 : 44) + "px";
+        const r = Math.max(0, Math.min(A.length - 1, Math.round(k)));
+        $("wlR").textContent = "ARTICLE " + A[r].no;
+        wbs.forEach((b, i) => b.classList.toggle("on", i === r));
+      }
+
+      /* =========================================================
+   4. 스크롤 애니메이션 만들기
+   ========================================================= */
+      // v8 시안과 같이 컴퓨터의 '동작 줄이기' 설정과 관계없이 항상 재생합니다.
+      // 움직임 없는 정지 화면으로 보려면 아래 값을 true 로 바꾸세요.
+      let reduce = false;
+      let ctx = null,
+        wST = null;
+      function goWheel(i) {
+        // 번호 버튼: 그 카드가 가운데 오는 위치로 스크롤
+        if (!wST) {
+          layoutWheel(i);
+          return;
+        }
+        const p0 = 0.34,
+          p = p0 + (1 - p0) * (i / (A.length - 1));
+        SC.scrollTo({
+          top: wST.start + (wST.end - wST.start) * p,
+          behavior: "smooth",
+        });
+      }
+      function build() {
+        document.body.classList.toggle("reduce", reduce);
+        htSetup();
+        if (!window.gsap || reduce) {
+          halftone(3, 1);
+          layoutWheel(0);
+          return;
+        }
+        gsap.registerPlugin(ScrollTrigger);
+        if (SC !== window) ScrollTrigger.defaults({ scroller: SC });
+        ctx = gsap.context(() => {
+          const M = mobile(),
+            W = innerWidth,
+            H = innerHeight;
+          /* 01 HERO — 워드마크가 커지고 망점 사진이 화면을 덮음 */
+          halftone(42, 0);
+          gsap
+            .timeline({
+              defaults: { ease: "none" },
+              scrollTrigger: {
+                trigger: "#hero",
+                start: "top top",
+                end: M ? "+=150%" : "+=260%",
+                pin: true,
+                scrub: true,
+                onUpdate: (s) => htAt(s.progress),
+              },
+            })
+            .to("#hRow", { scale: 1.25, duration: 0.2 }, 0)
+            .fromTo(
+              "#hPlate",
+              { opacity: 0, x: 0, y: 0 },
+              { opacity: 0.9, x: ".6vw", y: "-.4vw", duration: 0.12 },
+              0.05,
+            )
+            .to("#hRow", { scale: 2.4, xPercent: -18, duration: 0.25 }, 0.2)
+            .to("#hPlate", { x: "2.4vw", y: "-1.2vw", duration: 0.25 }, 0.24)
+            .to("#hBg", { width: "78vw", height: "82vh", duration: 0.25 }, 0.2)
+            .to("#hTop", { opacity: 0, duration: 0.1 }, 0.3)
+            .to(
+              "#hBg",
+              { width: "100vw", height: "100vh", duration: 0.25 },
+              0.45,
+            )
+            .to(
+              "#hRow",
+              { opacity: 0.1, scale: 3.2, xPercent: -30, duration: 0.25 },
+              0.45,
+            )
+            .to("#hPlate", { opacity: 0, duration: 0.2 }, 0.5)
+            .to("#hBot", { opacity: 0, duration: 0.12 }, 0.45)
+            .to("#hBg", { filter: "brightness(.55)", duration: 0.25 }, 0.75)
+            .fromTo(
+              "#hM1",
+              { opacity: 0, y: 60 },
+              { opacity: 1, y: 0, duration: 0.2 },
+              0.8,
+            );
+          /* 02 MANIFESTO — 두 줄이 서로 반대 방향으로 지나감 */
+          const l1 = $("l1"),
+            l2 = $("l2");
+          gsap
+            .timeline({
+              defaults: { ease: "none" },
+              scrollTrigger: {
+                trigger: "#mani",
+                start: "top top",
+                end: M ? "+=160%" : "+=200%",
+                pin: true,
+                scrub: true,
+              },
+            })
+            .fromTo(
+              l1,
+              { x: W, yPercent: -50, y: M ? -H * 0.12 : -H * 0.16 },
+              { x: () => -l1.scrollWidth, duration: 1 },
+              0,
+            )
+            .fromTo(
+              l2,
+              {
+                x: () => -l2.scrollWidth,
+                yPercent: -50,
+                y: M ? H * 0.1 : H * 0.12,
+              },
+              { x: W, duration: 1 },
+              0,
+            )
+            .fromTo(
+              "#mI",
+              { yPercent: 60, rotation: -6 },
+              { yPercent: -20, rotation: 0, duration: 1 },
+              0,
+            );
+          /* 03 THIS ISSUE — 표지가 떨어진 뒤 흐려지고, 휠이 올라와 10편이 차례로 돎 */
+          const prox = { k: 0 };
+          layoutWheel(0);
+          const T = gsap.timeline({
+            defaults: { ease: "none" },
+            scrollTrigger: {
+              trigger: "#issue",
+              start: "top top",
+              end: M ? "+=360%" : "+=460%",
+              pin: true,
+              scrub: 0.6,
+            },
+          });
+          T.fromTo(
+            "#cover",
+            {
+              y: -H * 1.05,
+              rotation: -4,
+              opacity: 1,
+              filter: "blur(0px)",
+              scale: 1,
+            },
+            { y: 0, rotation: 0, duration: 0.12, ease: "power2.out" },
+            0,
+          )
+            .to(
+              "#cover",
+              {
+                opacity: 0.22,
+                filter: "blur(12px)",
+                scale: 1.14,
+                duration: 0.12,
+              },
+              0.17,
+            )
+            .fromTo(
+              "#wheel",
+              { y: H * 0.9, opacity: 0 },
+              { y: 0, opacity: 1, duration: 0.12 },
+              0.22,
+            )
+            .fromTo(
+              ["#wl", "#wnav"],
+              { opacity: 0 },
+              { opacity: 1, duration: 0.06 },
+              0.3,
+            )
+            .fromTo(
+              prox,
+              { k: 0 },
+              {
+                k: A.length - 1,
+                duration: 0.66,
+                onUpdate: () => layoutWheel(prox.k),
+              },
+              0.34,
+            );
+          wST = T.scrollTrigger;
+          /* 04 ALL STORIES — 카드가 아래에서 올라와 흩어지고, 가운데 자리에 BEST 가 차례로 옴
+       (참고 사이트 값: 0.7초 expo.out, 거리별 자리 · 회전 · 크기) */
+          const n = dks.length;
+          const SLOT = (r) => {
+            switch (r) {
+              case 0:
+                return { dx: 0, dy: 0, rot: -10, s: 1, z: 100 };
+              case -1:
+                return { dx: 0.1, dy: -0.95, rot: 13, s: 1, z: 50 };
+              case 1:
+                return { dx: -0.1, dy: 0.95, rot: -11, s: 1, z: 50 };
+              case -2:
+                return { dx: -1.15, dy: -0.55, rot: -10, s: 0.808, z: 40 };
+              case -3:
+                return { dx: -1.75, dy: 0.4, rot: 8, s: 0.808, z: 30 };
+              case -4:
+                return { dx: -2.2, dy: -0.3, rot: -5, s: 0.808, z: 20 };
+              case 2:
+                return { dx: 1.2, dy: 0.5, rot: 12, s: 0.808, z: 40 };
+              case 3:
+                return { dx: 1.85, dy: -0.45, rot: -8, s: 0.808, z: 30 };
+              default: {
+                const t = r > 0 ? 1 : -1;
+                return { dx: 2.7 * t, dy: 0, rot: 15 * t, s: 0.7, o: 0, z: 10 };
+              }
+            }
+          };
+          gsap.set(dks, { xPercent: -50, yPercent: -50, force3D: true });
+          const place = (act, dur) => {
+            const unit = dks[0].offsetWidth || 1;
+            dks.forEach((c, i) => {
+              let r = (i - act) % n;
+              if (r > n / 2) r -= n;
+              else if (r <= -n / 2) r += n;
+              const q = SLOT(r);
+              dkws[i].style.zIndex = q.z;
+              c.classList.toggle("active", r === 0);
+              gsap.to(c, {
+                duration: dur,
+                ease: "expo.out",
+                x: q.dx * unit,
+                y: q.dy * unit,
+                rotation: q.rot,
+                scale: q.s,
+                opacity: q.o ?? 1,
+                overwrite: true,
+                force3D: true,
+              });
+            });
+          };
+          // 오른쪽 아래 캡션: 글자가 위로 빠지고 아래에서 새 글자가 올라옴
+          const cs = $("cs");
+          let capCur = cs.textContent;
+          const roll = (t) => {
+            if (t === capCur) return;
+            const old = capCur;
+            capCur = t;
+            cs.innerHTML = "";
+            const mk = (x) => {
+              const sp = document.createElement("span");
+              sp.innerHTML = [...x]
+                .map(
+                  (ch) =>
+                    `<span class="c">${ch === " " ? "&nbsp;" : esc(ch)}</span>`,
+                )
+                .join("");
+              cs.appendChild(sp);
+              return [...sp.children];
+            };
+            const a = mk(old),
+              b = mk(t);
+            gsap.set(b, { y: "2em" });
+            gsap
+              .timeline()
+              .to(
+                a,
+                {
+                  y: "-2em",
+                  duration: 0.55,
+                  ease: "power4.out",
+                  stagger: { each: 0.02, from: "random" },
+                },
+                0,
+              )
+              .to(
+                b,
+                {
+                  y: "0em",
+                  duration: 0.55,
+                  ease: "power4.out",
+                  stagger: { each: 0.02, from: "random" },
+                },
+                0.04,
+              );
+          };
+          let curB = -1;
+          const setB = (b) => {
+            if (b === curB) return;
+            curB = b;
+            place(BEST[b], 0.7);
+            roll(capOf(b));
+          };
+          setB(0);
+          dks.forEach((c) => c.classList.remove("active"));
+          gsap
+            .timeline({
+              defaults: { ease: "none" },
+              scrollTrigger: {
+                trigger: "#all",
+                start: "top top",
+                end: M ? "+=360%" : "+=420%",
+                pin: true,
+                scrub: 0.5,
+                onUpdate: (s) => {
+                  const p = s.progress;
+                  if (p < 0.16) {
+                    dks.forEach((c) => c.classList.remove("active"));
+                    gsap.to("#bl", {
+                      opacity: 0,
+                      duration: 0.2,
+                      overwrite: true,
+                    });
+                  } else {
+                    gsap.to("#bl", {
+                      opacity: 1,
+                      duration: 0.3,
+                      overwrite: true,
+                    });
+                    const b = Math.min(
+                      BEST.length - 1,
+                      Math.floor(((p - 0.16) / 0.84) * BEST.length),
+                    );
+                    if (b !== curB) setB(b);
+                    else dks[BEST[b]].classList.add("active");
+                  }
+                },
+              },
+            })
+            .fromTo(
+              dkws,
+              { y: () => H * 1.1 },
+              {
+                y: 0,
+                duration: 0.14,
+                stagger: { each: 0.006, from: "center" },
+                ease: "power3.out",
+              },
+              0,
+            )
+            .to({}, { duration: 0.86 }, 0.14);
+          /* 05 FOOTER — LEAVE AN 이 작아지고 AFTERIMAGE. 가 커지며 빨간 잔상이 생김 */
+          gsap
+            .timeline({
+              defaults: { ease: "none" },
+              scrollTrigger: {
+                trigger: "#ft",
+                start: "top 85%",
+                end: "top 5%",
+                scrub: true,
+              },
+            })
+            .fromTo(
+              "#lv1",
+              {
+                scale: 1.5,
+                transformOrigin: "left bottom",
+                letterSpacing: ".1em",
+              },
+              { scale: 1, letterSpacing: "0em", duration: 0.5 },
+              0,
+            )
+            .fromTo(
+              "#lv2",
+              {
+                scale: 0.7,
+                transformOrigin: "left top",
+                letterSpacing: ".14em",
+              },
+              { scale: 1, letterSpacing: "0em", duration: 0.6 },
+              0.2,
+            )
+            .fromTo(
+              "#lvG",
+              { opacity: 0, x: 0, y: 0 },
+              { opacity: 0.6, x: 12, y: -10, duration: 0.3 },
+              0.6,
+            );
+        });
+      }
+      function rebuild() {
+        if (ctx) {
+          ctx.revert();
+          ctx = null;
+        }
+        wST = null;
+        [...wcs, ...dks, ...dkws].forEach((c) => c.removeAttribute("style"));
+        dks.forEach((c) => c.classList.remove("active"));
+        build();
+        if (window.ScrollTrigger) ScrollTrigger.refresh();
+      }
+
+      // 화면 폭이 크게 바뀌면 다시 계산 · 이번 호 화면에서는 ← → 키로 휠 이동
+      let lastW = innerWidth;
+      addEventListener("resize", () => {
+        if (Math.abs(innerWidth - lastW) > 40) {
+          lastW = innerWidth;
+          rebuild();
+        }
+      });
+      addEventListener("keydown", (e) => {
+        if (!wST) return;
+        const r = $("issue").getBoundingClientRect();
+        if (r.top > 5 || r.bottom < innerHeight - 5) return;
+        if (e.key === "ArrowRight")
+          goWheel(Math.min(A.length - 1, Math.round(wk) + 1));
+        if (e.key === "ArrowLeft") goWheel(Math.max(0, Math.round(wk) - 1));
+      });
+
+      // 글꼴과 사진이 준비되면 시작
+      let started = false;
+      const go = () => {
+        if (started) return;
+        started = true;
+        build();
+      };
+      heroImg.onload = () => {
+        htSetup();
+        if (started && (reduce || !window.gsap)) halftone(3, 1);
+        else if (started) {
+          htLast = -1;
+          htAt(0);
+        }
+      };
+      if (I.heroImg) heroImg.src = I.heroImg;
+      (document.fonts ? document.fonts.ready : Promise.resolve()).then(go);
+      setTimeout(go, 2500);
+    </script>
   </body>
 </html>

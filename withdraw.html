@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>회원 탈퇴 — AFTERIMAGE</title>
+<meta name="claude:search" content="AFTERIMAGE is a Korean art and design web magazine published issue by issue. Readers browse the current issue, five categories, past issues and full articles with photos, quotes and process notes. Black, off-white and signal-red editorial look with big condensed headlines, like a printed art zine.">
+<!-- 글꼴: Pretendard(본문) · Anton(영문 제목) · Black Han Sans(한글 제목) — assets/vendor 에 포함 -->
+<link rel="stylesheet" href="assets/vendor/fonts.css">
+<!-- 디자인 토큰(Figma 변수)과 컴포넌트 스타일 -->
+<link rel="stylesheet" href="assets/css/tokens.css">
+<link rel="stylesheet" href="assets/css/components.css">
+<!-- Tailwind CSS: 레이아웃용 유틸리티 클래스 -->
+<!-- (인터넷 연결 없이도 열리도록 Tailwind 브라우저 버전 v4.1.11 을 함께 넣었습니다) -->
+<script src="assets/vendor/tailwind-browser.js"></script>
+<style type="text/tailwindcss">
+  /* Tailwind 색·글꼴 이름을 Figma 변수에 연결 (모든 페이지 동일)
+     예) text-ink, bg-paper, border-line, font-en
+     화면 구간: md = 태블릿(768px~), lg = 데스크톱(1280px~) */
+  @theme inline {
+    --color-ink: var(--brand-ink);
+    --color-paper: var(--brand-paper);
+    --color-signal: var(--brand-signal);
+    --color-red: var(--text-red);
+    --color-muted: var(--text-muted);
+    --color-line: var(--neutral-line);
+    --color-deck: var(--neutral-deck-ground);
+    --color-concrete: var(--neutral-concrete);
+    --font-en: var(--font-display-en);
+    --font-kr: var(--font-display-kr);
+    --breakpoint-md: 768px;
+    --breakpoint-lg: 1280px;
+  }
+</style>
+</head>
+<body data-page="">
+<a class="sr-only" href="#main">본문 바로가기</a>
+<div data-part="header"></div>
+<!-- 회원 탈퇴 (M9) — 비밀번호와 확인 체크가 있어야 탈퇴 버튼이 켜집니다 -->
+<main id="main" class="container pt-10 pb-24 max-md:pb-16">
+  <div id="head"></div>
+  <div class="grid lg:grid-cols-[1fr_400px] gap-16 max-lg:gap-10 mt-10">
+    <div id="steps"></div>
+    <form class="flex flex-col gap-4" id="form" novalidate>
+      <h2 class="text-[20px]">정말 떠나시나요?</h2>
+      <fieldset class="flex flex-col gap-2"><legend class="t-label mb-2">떠나는 이유 (선택)</legend>
+
+      </fieldset>
+      <div class="field"><label for="pw">비밀번호 확인</label><input class="input" id="pw" type="password" placeholder="비밀번호 입력" autocomplete="current-password"><p class="hint">간편 가입 회원은 연결된 계정으로 한 번 더 로그인해요.</p></div>
+      <label class="flex items-center gap-2 text-[13px]"><input type="checkbox" id="ok" class="w-4 h-4 accent-[var(--brand-ink)]"> 위 안내를 모두 확인했어요</label>
+      <button class="btn btn-filled btn-block" id="submit" disabled style="font-size:15px">탈퇴하기</button>
+      <a class="btn btn-outline btn-block" style="font-size:15px" href="my.html">계속 이용하기</a>
+    </form>
+  </div>
+</main>
+<div data-part="footer"></div>
+<!-- 데이터 → 공통 부품 → 이 페이지 순서로 불러옵니다 -->
+<script src="assets/js/data.js"></script>
+<script src="assets/js/common.js"></script>
+<script src="assets/js/member.js"></script>
+<script>
+if (!isLoggedIn()) location.replace('login.html');
+document.getElementById('head').innerHTML = memberHead('LEAVE', '회원 탈퇴', '떠나기 전에 확인해 주세요.');
+document.getElementById('steps').innerHTML = memberSteps('탈퇴 전 안내', [
+  ['보관함이 사라져요', `담은 기사 ${savedList().length}편이 모두 지워지고 되돌릴 수 없어요.`],
+  ['다음 호 알림이 멈춰요', '탈퇴하면 바로 메일 발송이 끝나요.'],
+  ['다시 가입할 수 있어요', '같은 이메일로 언제든 새로 가입할 수 있어요.']]);
+document.querySelector('fieldset').insertAdjacentHTML('beforeend', ['읽을 기사가 적어요', '메일이 너무 자주 와요', '다른 계정으로 다시 가입할게요', '기타']
+  .map((t) => `<label class="flex items-center gap-2 min-h-[44px] px-4 border-t-2 border-ink text-[14px]"><input type="radio" name="why" class="accent-[var(--brand-ink)]"> ${t}</label>`).join(''));
+const check = () => { document.getElementById('submit').disabled = !(document.getElementById('pw').value && document.getElementById('ok').checked); };
+document.getElementById('form').addEventListener('input', check);
+document.getElementById('form').addEventListener('change', check);
+document.getElementById('form').addEventListener('submit', (e) => {
+  e.preventDefault(); store.set('ai-saved', []); store.set('ai-user', null); store.set('ai-login', false);
+  location.href = 'index.html';
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>기사 — AFTERIMAGE</title>
+<meta name="claude:search" content="AFTERIMAGE is a Korean art and design web magazine published issue by issue. Readers browse the current issue, five categories, past issues and full articles with photos, quotes and process notes. Black, off-white and signal-red editorial look with big condensed headlines, like a printed art zine.">
+<!-- 글꼴: Pretendard(본문) · Anton(영문 제목) · Black Han Sans(한글 제목) — assets/vendor 에 포함 -->
+<link rel="stylesheet" href="assets/vendor/fonts.css">
+<!-- 디자인 토큰(Figma 변수)과 컴포넌트 스타일 -->
+<link rel="stylesheet" href="assets/css/tokens.css">
+<link rel="stylesheet" href="assets/css/components.css">
+<!-- Tailwind CSS: 레이아웃용 유틸리티 클래스 -->
+<!-- (인터넷 연결 없이도 열리도록 Tailwind 브라우저 버전 v4.1.11 을 함께 넣었습니다) -->
+<script src="assets/vendor/tailwind-browser.js"></script>
+<style type="text/tailwindcss">
+  /* Tailwind 색·글꼴 이름을 Figma 변수에 연결 (모든 페이지 동일)
+     예) text-ink, bg-paper, border-line, font-en
+     화면 구간: md = 태블릿(768px~), lg = 데스크톱(1280px~) */
+  @theme inline {
+    --color-ink: var(--brand-ink);
+    --color-paper: var(--brand-paper);
+    --color-signal: var(--brand-signal);
+    --color-red: var(--text-red);
+    --color-muted: var(--text-muted);
+    --color-line: var(--neutral-line);
+    --color-deck: var(--neutral-deck-ground);
+    --color-concrete: var(--neutral-concrete);
+    --font-en: var(--font-display-en);
+    --font-kr: var(--font-display-kr);
+    --breakpoint-md: 768px;
+    --breakpoint-lg: 1280px;
+  }
+</style>
+</head>
+<body data-page="">
+<a class="sr-only" href="#main">본문 바로가기</a>
+<div data-part="header"></div>
+<!-- =====================================================
+     기사 상세 (D4i 기사 읽기)
+     주소: article.html?i=003&n=01  (i = 호 번호, n = 기사 번호)
+     본문 내용은 assets/js/data.js 의 articles 에서 가져옵니다.
+     ===================================================== -->
+<div id="issueBar"></div>
+
+<!-- 목차 패널: 읽기 막대의 "목차 ▾" 를 누르면 열림 (D4i 목차 열림 상태) -->
+<div id="tocPanel" class="border-b-[3px] border-ink bg-paper" hidden>
+  <div class="container py-8">
+    <div class="section-head mb-4" style="border-bottom-width:2px"><span class="t-label" id="tocTitle"></span><button type="button" class="t-meta" data-toc-close>닫기 ✕</button></div>
+    <div class="toc-grid" id="tocGrid"></div>
+  </div>
+</div>
+
+<main id="main">
+  <article class="container pt-16 max-md:pt-8" id="article"></article>
+  <!-- 기사 끝: 다음 기사 + 이번 호 목차 (article-end) -->
+  <section class="container pb-24 max-md:pb-16" id="articleEnd" aria-label="이번 호 계속 읽기"></section>
+</main>
+
+<!-- 공유 메뉴 (D4 Share Menu) -->
+<div id="shareMenu" class="fixed z-[70] w-[260px] bg-ink text-paper" role="menu" hidden>
+  <p class="t-label px-4 pt-4 pb-2 text-[var(--text-muted-inverse)]">이 기사 공유</p>
+  <button type="button" role="menuitem" class="block w-full text-left px-4 min-h-[44px] t-ui border-t border-[var(--dark-line)]" data-share="copy">링크 복사</button>
+  <a role="menuitem" class="flex items-center px-4 min-h-[44px] t-ui border-t border-[var(--dark-line)]" id="shareMail" href="#">이메일로 보내기</a>
+  <button type="button" role="menuitem" class="block w-full text-left px-4 min-h-[44px] t-ui border-t border-[var(--dark-line)]" data-share="device">… 기기 공유 (모바일)</button>
+</div>
+
+<!-- 전체 화면 사진 보기 (D27 Fullscreen Gallery Layer) -->
+<div class="layer bg-ink text-paper" id="gallery" role="dialog" aria-modal="true" aria-label="사진 크게 보기">
+  <div class="container h-full flex flex-col py-6">
+    <div class="flex justify-between items-center gap-4">
+      <button type="button" class="w-11 h-11 bg-paper text-ink text-xl" data-g="close" aria-label="닫기">✕</button>
+      <p class="t-meta text-[var(--text-muted-inverse)] text-right" id="gContext"></p>
+    </div>
+    <div class="flex-1 flex items-center gap-4 min-h-0 py-6">
+      <button type="button" class="w-11 h-11 bg-paper text-ink shrink-0" data-g="prev" aria-label="이전 사진">←</button>
+      <div class="flex-1 h-full flex items-center justify-center min-h-0" id="gStage"></div>
+      <button type="button" class="w-11 h-11 bg-paper text-ink shrink-0" data-g="next" aria-label="다음 사진">→</button>
+    </div>
+    <div class="flex justify-between items-end gap-4">
+      <div><p class="t-card" id="gCap"></p><a class="t-meta text-paper underline underline-offset-4" href="#main" data-g="close">기사로 이동</a></div>
+      <p class="en text-[22px]" id="gCount"></p>
+    </div>
+  </div>
+</div>
+<div data-part="footer"></div>
+<!-- 데이터 → 공통 부품 → 이 페이지 순서로 불러옵니다 -->
+<script src="assets/js/data.js"></script>
+<script src="assets/js/common.js"></script>
+<script>
+/* ---------- 1. 어떤 기사를 보여 줄지 정하기 ---------- */
+const A = findArticle(qs('i') || CURRENT, qs('n') || '01');
+if (!A) location.replace('404.html');
+const I = issueOf(A.issue);
+const isPast = A.issue < CURRENT;                    // 지난 호 기사인지
+document.title = `${A.title} — AFTERIMAGE`;
+document.body.dataset.page = A.cat;                  // 헤더에서 이 카테고리가 현재 위치로 표시됨
+markRead(A);                                         // 읽은 기사로 기록 (목차 카드 상태에 쓰임)
+
+/* ---------- 2. 읽기 진행 막대 + 목차 패널 ---------- */
+document.getElementById('issueBar').innerHTML = renderIssueBar(A.issue, A.no);
+document.getElementById('tocTitle').textContent = `ISSUE ${A.issue} · ${articlesOf(A.issue).length}편 수록`;
+document.getElementById('tocGrid').innerHTML = articlesOf(A.issue).map((a) => tocCard(a, A.no)).join('');
+const tocPanel = document.getElementById('tocPanel');
+document.addEventListener('click', (e) => {
+  if (e.target.closest('[data-toc-open]')) { tocPanel.hidden = !tocPanel.hidden; }
+  if (e.target.closest('[data-toc-close]')) tocPanel.hidden = true;
+});
+
+/* ---------- 3. 본문 블록 그리기 ---------- */
+const galleryItems = [];                             // 크게 보기용 사진 목록
+const figure = (src, cap, cls, style) => {          // 누르면 크게 보는 사진
+  const i = galleryItems.push({ src, cap }) - 1;
+  return `<button type="button" class="block w-full text-left" data-gopen="${i}" aria-label="사진 크게 보기: ${esc(cap)}">${ph(src, { alt: cap, cls, style })}</button>`;
+};
+const blocks = A.body.map((b) => {
+  if (b.t === 'p') return `<p class="t-body">${nl2br(b.text)}</p>`;
+  if (b.t === 'h2') { const id = 'sec-' + b.text.replace(/\s/g, ''); return `<h2 class="t-h2 pt-4" id="${esc(id)}">${esc(b.text)}</h2>`; }
+  if (b.t === 'quote') return `<blockquote class="pull-quote my-6"><p>${esc(b.text)}</p><cite>${esc(b.cite)}</cite></blockquote>`;
+  if (b.t === 'figure') return `<figure class="py-2">${figure(b.img, b.cap, '', 'aspect-ratio:680/423')}<figcaption class="figcaption">${esc(b.cap)}</figcaption></figure>`;
+  if (b.t === 'band') return `
+    <section class="process-band my-6" id="sec-band" aria-label="${esc(b.title)}">
+      <div class="head"><span class="t-label">${esc(b.title)}</span><span class="t-meta">${esc(b.range)}</span></div>
+      <ol class="grid grid-cols-4 max-md:grid-cols-2 gap-4">
+        ${b.stages.map((s) => `<li>${figure(s.img, s.name, '', 'aspect-ratio:1;background:var(--neutral-deck-ground);border-top:1px solid var(--brand-ink)')}
+          <p class="text-[13px] mt-2">${esc(s.name)}</p><p class="text-[12px] muted">${esc(s.desc)}</p></li>`).join('')}
+      </ol>
+    </section>`;
+  if (b.t === 'credits') return `
+    <div class="border-t-2 border-ink pt-6 flex flex-col gap-4">
+      <div><p class="t-label muted">CREDITS</p><p class="t-meta" style="color:var(--brand-ink)">${esc(b.text)}</p></div>
+      <div class="flex flex-wrap gap-1">${b.tags.map((t) => `<a class="tag-chip" href="${URL_.search(t.replace('#', ''))}">${esc(t)}</a>`).join('')}</div>
+    </div>`;
+  return '';
+}).join('');
+
+/* TRACES 모자이크: 4칸에 순서대로 나눠 담기 */
+const tr = A.traces; const cols = [[], [], [], []];
+const traceItem = (t) => {
+  if (t.t === 'img') return `<div>${figure(t.img, t.cap, '', 'aspect-ratio:310/440')}${t.cap ? `<p class="trace-ref mt-1" style="color:var(--brand-ink)">${esc(t.cap)}</p>` : ''}${t.ref ? `<p class="trace-ref">${esc(t.ref)}</p>` : ''}</div>`;
+  if (t.t === 'quote') return `<div class="trace-quote"><p>${esc(t.text)}</p><p class="trace-ref mt-4">${esc(t.ref)}</p></div>`;
+  if (t.t === 'key') return `<div class="trace-key"><b>${esc(t.text)}</b><p class="trace-ref">${esc(t.ref)}</p></div>`;
+  return '';
+};
+// 첫 사진은 1칸, 마지막 사진은 4칸, 나머지는 2·3칸에 번갈아 배치 (Figma 모자이크 순서와 같음)
+tr.forEach((t, i) => { const c = i === 0 ? 0 : i === tr.length - 1 ? 3 : (i % 2 ? 1 : 2); cols[c].push(traceItem(t)); });
+
+/* ---------- 4. 기사 전체 화면 조립 ---------- */
+const stampHtml = isPast
+  ? `<a class="pub-stamp" href="${URL_.issue(A.issue)}"><span><b>ISSUE ${A.issue}</b><small>${esc(A.date)} 발행 · 이 호 보기 →</small></span></a>`
+  : stamp(A.issue, A.date);
+const index = A.index.map((t, i) => { const h = A.body.filter((b) => b.t === 'h2')[i]; const id = h ? 'sec-' + h.text.replace(/\s/g, '') : 'sec-band'; return `<a href="#${esc(id)}">${esc(t)}</a>`; }).join('');
+
+document.getElementById('article').innerHTML = `
+  <!-- 여는 면: 번호·제목·요약 + 대표 사진 -->
+  <header class="grid lg:grid-cols-2 gap-6 lg:gap-6 items-start">
+    <div class="lg:pr-8">
+      <div class="article-number"><span class="num">${A.no}</span>${stampHtml}</div>
+      <p class="t-label red mt-8">${esc(A.label)}</p>
+      <h1 class="t-h1 mt-3">${esc(A.title)}</h1>
+      <p class="t-body mt-6" style="line-height:1.6">${nl2br(A.dek)}</p>
+      <div class="mt-12 pt-4 border-t-2 border-ink flex flex-wrap justify-between gap-4">
+        <p class="t-meta"><span style="color:var(--brand-ink)">${esc(A.meta[0])}</span> · ${esc(A.meta[1])} · ${esc(A.meta[2])}</p>
+        <a class="t-ui" href="#reading">↓ 읽기 시작</a>
+      </div>
+    </div>
+    <figure class="lg:justify-self-end w-full lg:w-[400px]">
+      ${figure(A.hero.img, A.hero.cap, '', 'aspect-ratio:400/440')}
+      <figcaption class="figcaption mt-2">${esc(A.hero.cap)}</figcaption>
+    </figure>
+  </header>
+
+  <!-- 이번 호 주제 띠 -->
+  <section class="theme-band mt-16 max-lg:!grid-cols-1" aria-label="이번 호 주제">
+    <p class="text-[24px] leading-[1.5] tracking-[-.025em]">${esc(A.theme)}</p>
+    <div class="flex gap-6 max-md:flex-col max-md:gap-2"><span class="t-label red shrink-0">EDITOR'S NOTE</span><p class="t-meta">${esc(A.note)}</p></div>
+  </section>
+
+  <!-- 본문: 왼쪽 목차·공유 레일 + 가운데 680px 읽기 칸 -->
+  <div class="grid lg:grid-cols-[310px_680px] gap-6 mt-16" id="reading">
+    <aside class="lg:sticky lg:top-[96px] self-start flex flex-col gap-8 max-lg:hidden">
+      <nav class="toc-rail" aria-label="이 기사 목차"><p class="t-label mb-2">INDEX</p>${index}</nav>
+      <div><p class="t-label mb-2">SHARE / TRACE</p>
+        <div class="flex gap-1">
+          <button type="button" class="icon-btn" data-act="copy" aria-label="링크 복사">${icon('link')}</button>
+          <button type="button" class="icon-btn ${isSaved(A) ? 'is-on' : ''}" data-act="save" aria-pressed="${isSaved(A)}" aria-label="보관함에 저장">${icon('bookmark')}</button>
+          <button type="button" class="icon-btn" data-act="share" aria-label="공유하기">${icon('share')}</button>
+        </div>
+      </div>
+    </aside>
+    <div class="flex flex-col gap-4 max-w-[var(--layout-measure-body)] w-full lg:mx-0 mx-auto">${blocks}
+      <!-- 태블릿·모바일에서는 공유 버튼을 본문 끝에 둡니다 -->
+      <div class="flex gap-1 lg:hidden mt-4">
+        <button type="button" class="icon-btn" data-act="copy" aria-label="링크 복사">${icon('link')}</button>
+        <button type="button" class="icon-btn ${isSaved(A) ? 'is-on' : ''}" data-act="save" aria-pressed="${isSaved(A)}" aria-label="보관함에 저장">${icon('bookmark')}</button>
+        <button type="button" class="icon-btn" data-act="share" aria-label="공유하기">${icon('share')}</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TRACES — 이 기사의 조각 -->
+  <section class="mt-16 pt-3 border-t-[3px] border-ink" aria-label="이 기사의 조각">
+    <p class="en text-[14px] tracking-[.05em] mb-6">TRACES — 이 기사의 조각</p>
+    <div class="traces">${cols.map((c) => `<div class="trace-col">${c.join('')}</div>`).join('')}</div>
+  </section>
+
+  <!-- 끝맺음 -->
+  <div class="flex justify-between items-end flex-wrap gap-2 mt-16 pb-12">
+    <p class="text-[48px] leading-none max-md:text-[36px]">${esc(A.endline[0] || A.no + ' 끝')}</p>
+    <p class="t-label">${esc(A.endline[1] || '')}</p>
+  </div>`;
+
+/* ---------- 5. 기사 끝: 다음 기사 + 목차 ---------- */
+const list = articlesOf(A.issue);
+const next = list[list.indexOf(A) + 1];
+const nextBlock = next ? `
+  <a class="grid lg:grid-cols-2 gap-6 bg-ink text-paper p-12 max-md:p-6 border-t-[3px] border-ink" href="${URL_.article(next)}">
+    <div class="flex flex-col justify-between gap-6">
+      <div><p class="t-label text-[var(--text-muted-inverse)]">이번 호 계속 읽기 · 다음</p><p class="en leading-none" style="font-size:var(--fs-display-xl)">${next.no}</p></div>
+      <div><p class="t-label" style="color:var(--text-red-inverse)">${esc(next.label)}</p><p class="t-h1 mt-2">${esc(next.title)} →</p></div>
+    </div>
+    ${ph(next.thumb, { alt: next.title, style: 'aspect-ratio:596/338;border-top:1px solid var(--brand-paper)' })}
+  </a>` : `
+  <a class="block bg-ink text-paper p-12 max-md:p-6 border-t-[3px] border-ink" href="${URL_.issue(A.issue)}">
+    <p class="t-label text-[var(--text-muted-inverse)]">ISSUE ${A.issue} · 이번 호 끝</p>
+    <p class="t-h1 mt-4">${esc(I.title)} / ${esc(I.titleKr)} — 목차 다시 보기 →</p>
+  </a>`;
+document.getElementById('articleEnd').innerHTML = `
+  ${nextBlock}
+  <div class="mt-16">
+    <div class="flex justify-between items-center pb-2 border-b-2 border-ink mb-4">
+      <span class="t-label">ISSUE ${A.issue} · ${list.length}편 수록</span>
+      <a class="t-ui" href="${URL_.issue(A.issue)}">이번 호 목차 전체 →</a>
+    </div>
+    <div class="toc-grid">${list.map((a) => tocCard(a, A.no)).join('')}</div>
+    <a class="inline-block t-meta mt-6" style="color:var(--brand-ink)" href="${URL_.category(catByKey(A.cat).slug)}">${A.cat} 카테고리 기사 전체 보기 →</a>
+  </div>`;
+
+/* ---------- 6. 링크 복사 · 보관 · 공유 메뉴 ---------- */
+const menu = document.getElementById('shareMenu');
+document.getElementById('shareMail').href = `mailto:?subject=${encodeURIComponent(A.title + ' — AFTERIMAGE')}&body=${encodeURIComponent(location.href)}`;
+document.addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-act]');
+  if (btn && btn.dataset.act === 'copy') copyLink();
+  if (btn && btn.dataset.act === 'save') {
+    if (!isLoggedIn()) { toast('로그인하면 보관함에 모을 수 있어요'); return; }
+    const on = toggleSaved(A);
+    document.querySelectorAll('[data-act="save"]').forEach((b) => { b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on); });
+    toast(on ? '보관함에 담았어요' : '보관함에서 뺐어요');
+  }
+  if (btn && btn.dataset.act === 'share') {           // 버튼 아래에 공유 메뉴 열기
+    const r = btn.getBoundingClientRect();
+    menu.hidden = !menu.hidden;
+    menu.style.left = Math.min(r.left, innerWidth - 276) + 'px';
+    // 아래 공간이 모자라면 버튼 위쪽에 엽니다
+    const below = r.bottom + 8 + menu.offsetHeight < innerHeight;
+    menu.style.top = (below ? r.bottom + 8 : r.top - 8 - menu.offsetHeight) + 'px'; menu.dataset.openedAt = Date.now(); return;
+  }
+  const opt = e.target.closest('[data-share]');
+  if (opt && opt.dataset.share === 'copy') copyLink();
+  if (opt && opt.dataset.share === 'device') { if (navigator.share) navigator.share({ title: A.title, url: location.href }).catch(() => {}); else copyLink(); }
+  if (!e.target.closest('#shareMenu')) menu.hidden = true;
+});
+// 스크롤하면 닫기 (열자마자 생기는 스크롤은 무시)
+addEventListener('scroll', () => { if (Date.now() - (+menu.dataset.openedAt || 0) > 400) menu.hidden = true; }, { passive: true });
+
+/* ---------- 7. 사진 크게 보기 (갤러리) ---------- */
+const g = document.getElementById('gallery'); let gi = 0;
+const showG = (i) => {
+  gi = (i + galleryItems.length) % galleryItems.length; const it = galleryItems[gi];
+  document.getElementById('gStage').innerHTML = it.src ? `<img src="${esc(it.src)}" alt="${esc(it.cap)}" class="max-h-full max-w-full object-contain">` : `<div class="ph w-full h-full" style="background:var(--dark-surface)"></div>`;
+  document.getElementById('gCap').textContent = it.cap || A.title;
+  document.getElementById('gCount').textContent = `${String(gi + 1).padStart(2, '0')} / ${String(galleryItems.length).padStart(2, '0')}`;
+};
+document.getElementById('gContext').textContent = `ISSUE ${A.issue} · 「${A.title}」`;
+document.addEventListener('click', (e) => {
+  const o = e.target.closest('[data-gopen]'); if (o) { showG(+o.dataset.gopen); g.classList.add('is-open'); g.querySelector('[data-g="close"]').focus(); }
+  const c = e.target.closest('[data-g]'); if (!c) return;
+  if (c.dataset.g === 'close') g.classList.remove('is-open');
+  if (c.dataset.g === 'prev') showG(gi - 1);
+  if (c.dataset.g === 'next') showG(gi + 1);
+});
+document.addEventListener('keydown', (e) => {
+  if (!g.classList.contains('is-open')) return;
+  if (e.key === 'Escape') g.classList.remove('is-open');
+  if (e.key === 'ArrowLeft') showG(gi - 1);
+  if (e.key === 'ArrowRight') showG(gi + 1);
+});
+</script>
+
+</body>
+</html>

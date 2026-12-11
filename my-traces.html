@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>보관함 — AFTERIMAGE</title>
+<meta name="claude:search" content="AFTERIMAGE is a Korean art and design web magazine published issue by issue. Readers browse the current issue, five categories, past issues and full articles with photos, quotes and process notes. Black, off-white and signal-red editorial look with big condensed headlines, like a printed art zine.">
+<!-- 글꼴: Pretendard(본문) · Anton(영문 제목) · Black Han Sans(한글 제목) — assets/vendor 에 포함 -->
+<link rel="stylesheet" href="assets/vendor/fonts.css">
+<!-- 디자인 토큰(Figma 변수)과 컴포넌트 스타일 -->
+<link rel="stylesheet" href="assets/css/tokens.css">
+<link rel="stylesheet" href="assets/css/components.css">
+<!-- Tailwind CSS: 레이아웃용 유틸리티 클래스 -->
+<!-- (인터넷 연결 없이도 열리도록 Tailwind 브라우저 버전 v4.1.11 을 함께 넣었습니다) -->
+<script src="assets/vendor/tailwind-browser.js"></script>
+<style type="text/tailwindcss">
+  /* Tailwind 색·글꼴 이름을 Figma 변수에 연결 (모든 페이지 동일)
+     예) text-ink, bg-paper, border-line, font-en
+     화면 구간: md = 태블릿(768px~), lg = 데스크톱(1280px~) */
+  @theme inline {
+    --color-ink: var(--brand-ink);
+    --color-paper: var(--brand-paper);
+    --color-signal: var(--brand-signal);
+    --color-red: var(--text-red);
+    --color-muted: var(--text-muted);
+    --color-line: var(--neutral-line);
+    --color-deck: var(--neutral-deck-ground);
+    --color-concrete: var(--neutral-concrete);
+    --font-en: var(--font-display-en);
+    --font-kr: var(--font-display-kr);
+    --breakpoint-md: 768px;
+    --breakpoint-lg: 1280px;
+  }
+</style>
+</head>
+<body data-page="">
+<a class="sr-only" href="#main">본문 바로가기</a>
+<div data-part="header"></div>
+<!-- 마이페이지 · 보관함 (M6) / 빈 상태 (M7)
+     기사 화면의 스크랩(책갈피) 버튼으로 담은 기사가 여기 모입니다 -->
+<main id="main" class="container pt-10 pb-24 max-md:pb-16">
+  <div id="head"></div>
+  <div class="grid lg:grid-cols-[200px_1fr] gap-16 max-lg:gap-8 mt-10">
+    <aside id="nav"></aside>
+    <div id="body"></div>
+  </div>
+</main>
+<div data-part="footer"></div>
+<!-- 데이터 → 공통 부품 → 이 페이지 순서로 불러옵니다 -->
+<script src="assets/js/data.js"></script>
+<script src="assets/js/common.js"></script>
+<script src="assets/js/member.js"></script>
+<script>
+if (!isLoggedIn()) location.replace('login.html');
+document.getElementById('head').innerHTML = memberHead('MY', '마이페이지', `${esc(user().nick)} 님, 반가워요.`);
+let cat = '전체', sort = 'new';
+function draw() {
+  document.getElementById('nav').innerHTML = myNav('보관함');
+  const items = savedList().map((x) => { const [i, n] = x.id.split('-'); return { a: findArticle(i, n), at: x.at }; }).filter((x) => x.a);
+  const head = `<div class="flex justify-between items-end pb-2 border-b-2 border-ink"><h2 class="text-[20px]">보관함</h2><span class="text-[13px] muted">담은 기사 ${items.length}편</span></div>`;
+  if (!items.length) {   // 빈 상태 (M7)
+    document.getElementById('body').innerHTML = `${head}
+      <div class="py-16 flex flex-col items-start gap-4">
+        <p class="en leading-none" style="font-size:var(--fs-display-xl)">0</p>
+        <p class="text-[24px]">아직 담은 기사가 없어요</p>
+        <p class="t-meta">기사 화면의 스크랩 버튼을 누르면 이곳에 모여요.</p>
+        <div class="flex gap-2 flex-wrap mt-4"><a class="btn btn-filled" style="font-size:15px" href="${URL_.issue(CURRENT)}">ISSUE ${CURRENT} 읽기</a><a class="btn btn-ghost" style="font-size:15px" href="${URL_.category('art')}">카테고리 둘러보기</a></div>
+      </div>`;
+    return;
+  }
+  const cats = ['전체', ...D.categories.map((c) => c.key)];
+  let rows = items.filter((x) => cat === '전체' || x.a.cat === cat);
+  if (sort === 'old') rows = rows.slice().reverse();
+  document.getElementById('body').innerHTML = `${head}
+    <div class="flex justify-between items-center gap-4 flex-wrap py-4">
+      <div class="flex flex-wrap gap-2">${cats.map((c) => { const n = c === '전체' ? items.length : items.filter((x) => x.a.cat === c).length; return `<button type="button" class="btn ${c === cat ? 'btn-filled' : n ? 'btn-ghost' : 'btn-ghost-dashed'}" ${n ? '' : 'disabled'} data-cat="${c}">${c} ${n}</button>`; }).join('')}</div>
+      <div class="flex gap-4 text-[13px]"><button type="button" data-sort aria-label="정렬 바꾸기">${sort === 'new' ? '최근 담은 순 ▾' : '오래 담은 순 ▾'}</button></div>
+    </div>
+    ${rows.map(({ a, at }) => `
+      <div class="grid grid-cols-[120px_1fr_auto_44px] max-md:grid-cols-[80px_1fr_44px] gap-6 max-md:gap-3 py-5 border-b border-ink items-center">
+        <a href="${URL_.article(a)}">${ph(a.thumb, { alt: a.title, style: 'aspect-ratio:120/80' })}</a>
+        <div><p class="text-[12px] muted">${esc(a.label)} · ${esc(a.author)}</p><a class="t-card block mt-1" href="${URL_.article(a)}">${esc(a.title)}</a><p class="text-[13px] muted mt-1 line-clamp-1">${esc(a.dek.replace(/\n/g, ' '))}</p></div>
+        <span class="text-[12px] muted max-md:hidden">담은 날 ${esc(at)}</span>
+        <button type="button" class="icon-btn is-on" data-unsave="${a.issue}-${a.no}" aria-label="보관함에서 빼기">${icon('bookmark')}</button>
+      </div>`).join('')}
+    <p class="hint mt-4">스크랩 버튼을 다시 누르면 보관함에서 빠져요.</p>`;
+}
+document.addEventListener('click', (e) => {
+  const c = e.target.closest('[data-cat]'); if (c && !c.disabled) { cat = c.dataset.cat; draw(); }
+  if (e.target.closest('[data-sort]')) { sort = sort === 'new' ? 'old' : 'new'; draw(); }
+  const u = e.target.closest('[data-unsave]'); if (u) { const [i, n] = u.dataset.unsave.split('-'); toggleSaved(findArticle(i, n)); toast('보관함에서 뺐어요'); draw(); }
+});
+draw();
+</script>
+
+</body>
+</html>

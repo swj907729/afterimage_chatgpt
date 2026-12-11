@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>카테고리 — AFTERIMAGE</title>
+<meta name="claude:search" content="AFTERIMAGE is a Korean art and design web magazine published issue by issue. Readers browse the current issue, five categories, past issues and full articles with photos, quotes and process notes. Black, off-white and signal-red editorial look with big condensed headlines, like a printed art zine.">
+<!-- 글꼴: Pretendard(본문) · Anton(영문 제목) · Black Han Sans(한글 제목) — assets/vendor 에 포함 -->
+<link rel="stylesheet" href="assets/vendor/fonts.css">
+<!-- 디자인 토큰(Figma 변수)과 컴포넌트 스타일 -->
+<link rel="stylesheet" href="assets/css/tokens.css">
+<link rel="stylesheet" href="assets/css/components.css">
+<!-- Tailwind CSS: 레이아웃용 유틸리티 클래스 -->
+<!-- (인터넷 연결 없이도 열리도록 Tailwind 브라우저 버전 v4.1.11 을 함께 넣었습니다) -->
+<script src="assets/vendor/tailwind-browser.js"></script>
+<style type="text/tailwindcss">
+  /* Tailwind 색·글꼴 이름을 Figma 변수에 연결 (모든 페이지 동일)
+     예) text-ink, bg-paper, border-line, font-en
+     화면 구간: md = 태블릿(768px~), lg = 데스크톱(1280px~) */
+  @theme inline {
+    --color-ink: var(--brand-ink);
+    --color-paper: var(--brand-paper);
+    --color-signal: var(--brand-signal);
+    --color-red: var(--text-red);
+    --color-muted: var(--text-muted);
+    --color-line: var(--neutral-line);
+    --color-deck: var(--neutral-deck-ground);
+    --color-concrete: var(--neutral-concrete);
+    --font-en: var(--font-display-en);
+    --font-kr: var(--font-display-kr);
+    --breakpoint-md: 768px;
+    --breakpoint-lg: 1280px;
+  }
+</style>
+</head>
+<body data-page="">
+<a class="sr-only" href="#main">본문 바로가기</a>
+<div data-part="header"></div>
+<!-- =====================================================
+     카테고리 (D3 Category · 모든 호 기사 · 베스트 + 목록)
+     주소: category.html?c=art   (art · design · culture · photography · architecture)
+     ===================================================== -->
+<style>
+  /* 카테고리 제목 다섯 가지 표현 (Figma 카테고리 제목 그대로) */
+  .cat-title { position: relative; display: inline-block; font-family: var(--font-display-en); font-size: var(--fs-136); line-height: 1.1; letter-spacing: -.03em; white-space: nowrap; }
+  .cat-title .back { position: absolute; left: .06em; top: .04em; color: var(--brand-signal); }
+  .cat-title .front { position: relative; }
+  .cat-title.spray .back { opacity: .9; filter: blur(1.5px); }                 /* ART: 스프레이 번짐 */
+  .cat-title.offset .back { left: .05em; top: .03em; }                          /* DESIGN: 잔상 */
+  .cat-title.rec .back { opacity: .6; }                                         /* PHOTOGRAPHY: 녹화 표시 */
+  .cat-title.rec .corner { position: absolute; width: .19em; height: .19em; border: 4px solid var(--brand-signal); }
+  .cat-title.rec .tl { left: -.1em; top: .04em; border-right: 0; border-bottom: 0; }
+  .cat-title.rec .tr { right: -.1em; top: .04em; border-left: 0; border-bottom: 0; }
+  .cat-title.rec .bl { left: -.1em; bottom: .04em; border-right: 0; border-top: 0; }
+  .cat-title.rec .br { right: -.1em; bottom: .04em; border-left: 0; border-top: 0; }
+  .cat-title.rec .dot { position: absolute; right: -1.1em; top: .04em; display: flex; align-items: center; gap: 6px; font-family: var(--font-body); font-size: 12px; font-weight: 700; color: var(--brand-signal); letter-spacing: 0; }
+  .cat-title.rec .dot::before { content: ""; width: 10px; height: 10px; border-radius: var(--radius-full); background: var(--brand-signal); }
+  .cat-title.cutout { display: inline-flex; }                                   /* CULTURE: 오려 붙인 글자 */
+  .cat-title.cutout span { display: inline-block; padding: 0 .06em; }
+  .cat-title.cutout span.red { background: var(--brand-signal); color: var(--brand-paper); }
+  .cat-title.outline .hollow { color: transparent; -webkit-text-stroke: 1.5px var(--brand-signal); } /* ARCHITECTURE: 빈 글자 */
+  @media (max-width: 767px) { .cat-title.rec .dot { display: none; } }
+</style>
+<main id="main" class="container pt-10 pb-24 max-md:pb-16">
+  <!-- 1. 제목 + 한 줄 소개 -->
+  <section class="flex justify-between items-end gap-6 pb-6 border-b-2 border-ink max-lg:flex-col max-lg:items-start" aria-label="카테고리 소개">
+    <h1 id="catTitle"></h1>
+    <p class="t-ui muted" id="catDesc"></p>
+  </section>
+
+  <!-- 2. 거르기 막대: 하위 주제 버튼 + 호·형식·정렬 -->
+  <div class="flex justify-between items-center gap-4 py-4 border-b border-line flex-wrap mt-3" role="group" aria-label="기사 거르기">
+    <div class="flex flex-wrap gap-2" id="subs"></div>
+    <div class="flex gap-2 flex-wrap">
+      <label class="sr-only" for="fIssue">호</label>
+      <select id="fIssue" class="btn btn-ghost bg-transparent"></select>
+      <label class="sr-only" for="fForm">형식</label>
+      <select id="fForm" class="btn btn-ghost bg-transparent"></select>
+      <label class="sr-only" for="fSort">정렬</label>
+      <select id="fSort" class="btn btn-ghost bg-transparent"><option value="new">최신순 ▾</option><option value="old">오래된순 ▾</option></select>
+    </div>
+  </div>
+
+  <!-- 3. BEST: 대표 기사 -->
+  <section class="grid lg:grid-cols-[856px_1fr] gap-12 max-lg:gap-6 items-center mt-14" id="best" aria-label="대표 기사"></section>
+
+  <!-- 4. ALL: 모든 호의 기사 -->
+  <section class="mt-14" aria-label="모든 기사">
+    <div class="section-head"><h2 class="t-display-m" style="font-size:var(--fs-h2)" id="allTitle"></h2><span class="text-[13px] muted" id="allMeta">모든 호 · 최신순</span></div>
+    <div id="rows"></div>
+    <div class="text-center mt-8"><button type="button" class="btn btn-outline px-10" id="more" hidden>더 보기</button></div>
+  </section>
+
+  <!-- 5. 다른 카테고리 -->
+  <section class="mt-14 pt-6 border-t-2 border-ink" aria-label="다른 카테고리">
+    <p class="t-label muted mb-4">다른 카테고리</p>
+    <div class="grid grid-cols-4 max-lg:grid-cols-2 gap-4" id="others"></div>
+  </section>
+</main>
+<div data-part="footer"></div>
+<!-- 데이터 → 공통 부품 → 이 페이지 순서로 불러옵니다 -->
+<script src="assets/js/data.js"></script>
+<script src="assets/js/common.js"></script>
+<script>
+const C = catBySlug(qs('c') || 'art') || D.categories[0];
+document.title = `${C.key} — AFTERIMAGE`;
+document.body.dataset.page = C.key;
+// 발행된 호의 이 카테고리 기사 (최신 호 먼저)
+const all = D.articles.filter((a) => a.cat === C.key && a.issue <= CURRENT);
+const best = findArticle(C.best[0], C.best[1]);
+const PAGE = 5;                // 처음 보여 줄 수, 더 보기 한 번에 늘어나는 수
+let shown = PAGE, sub = '전체';
+
+/* 제목: 카테고리마다 다른 표현 */
+const k = C.key;
+const titles = {
+  spray: `<span class="cat-title spray"><span class="back" aria-hidden="true">${k}</span><span class="front">${k}</span></span>`,
+  offset: `<span class="cat-title offset"><span class="back" aria-hidden="true">${k}</span><span class="front">${k}</span></span>`,
+  cutout: `<span class="cat-title cutout" aria-label="${k}">${[...k].map((ch, i) => `<span class="${i === 1 || i === 4 ? 'red' : ''}" style="transform:rotate(${[-3, 2, -1, 3, -2, 1, -2][i % 7]}deg)" aria-hidden="true">${ch}</span>`).join('')}</span>`,
+  rec: `<span class="cat-title rec"><span class="back" aria-hidden="true">${k}</span><span class="front">${k}</span><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i><span class="dot">REC</span></span>`,
+  outline: `<span class="cat-title outline" aria-label="${k}">${[...k].map((ch, i) => `<span class="${[4, 7, 10].includes(i) ? 'hollow' : ''}" aria-hidden="true">${ch}</span>`).join('')}</span>`,
+};
+document.getElementById('catTitle').innerHTML = titles[C.style];
+document.getElementById('catDesc').textContent = C.desc;
+
+/* 하위 주제 버튼: 기사가 0편이면 점선(비활성) */
+const subCount = (s) => all.filter((a) => a.subCat === s).length;
+function drawSubs() {
+  document.getElementById('subs').innerHTML = [['전체', all.length], ...C.subs.map((s) => [s, subCount(s)])].map(([s, n]) =>
+    `<button type="button" class="btn ${s === sub ? 'btn-filled' : n ? 'btn-ghost' : 'btn-ghost-dashed'}" data-sub="${esc(s)}" ${n ? '' : 'disabled aria-disabled="true"'} aria-pressed="${s === sub}">${esc(s)} ${n}</button>`).join('');
+}
+// 호 · 형식 선택 상자
+document.getElementById('fIssue').innerHTML = `<option value="">호: 전체 ▾</option>` + publishedIssues().map((n) => `<option value="${n}">ISSUE ${n}</option>`).join('');
+document.getElementById('fForm').innerHTML = `<option value="">형식: 전체 ▾</option>` + [...new Set(all.map((a) => a.form))].map((f) => `<option>${esc(f)}</option>`).join('');
+
+/* BEST 블록 */
+document.getElementById('best').innerHTML = `
+  <a href="${URL_.article(best)}">${ph(C.bestImg || best.thumb, { alt: best.title, cap: best.hero.cap, style: 'aspect-ratio:856/480' })}</a>
+  <div>
+    <p class="flex items-center gap-2"><span class="en bg-ink text-paper text-[12px] px-1.5 py-0.5">BEST</span><span class="t-label">ISSUE ${best.issue} · ${esc(best.label)}</span></p>
+    <h2 class="kr mt-3 text-[36px] leading-[1.1] max-md:text-[28px]"><a href="${URL_.article(best)}">${esc(best.title)}</a></h2>
+    <p class="t-body muted mt-4" style="font-size:16px">${esc(best.dek.replace(/\n/g, ' '))}</p>
+    <a class="inline-block t-meta mt-8" style="color:var(--brand-ink)" href="${URL_.article(best)}">읽기 →</a>
+  </div>`;
+
+/* 목록 그리기 (BEST 는 목록에서 뺌) */
+function drawRows() {
+  const fi = document.getElementById('fIssue').value, ff = document.getElementById('fForm').value, so = document.getElementById('fSort').value;
+  let rows = all.filter((a) => a !== best && (sub === '전체' || a.subCat === sub) && (!fi || a.issue === fi) && (!ff || a.form === ff));
+  rows.sort((a, b) => (so === 'old' ? 1 : -1) * ((a.issue + a.no) < (b.issue + b.no) ? -1 : 1));
+  document.getElementById('allTitle').textContent = `ALL {${String(all.length).padStart(2, '0')}}`;
+  document.getElementById('allMeta').textContent = `${fi ? 'ISSUE ' + fi : '모든 호'} · ${so === 'old' ? '오래된순' : '최신순'}`;
+  document.getElementById('rows').innerHTML = rows.length
+    ? rows.slice(0, shown).map((a) => catRow({ ...a, thumb: a.rowImg || a.thumb })).join('')
+    : `<p class="t-meta py-12 text-center">조건에 맞는 기사가 아직 없어요.</p>`;
+  document.getElementById('more').hidden = rows.length <= shown;
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-sub]'); if (b && !b.disabled) { sub = b.dataset.sub; shown = PAGE; drawSubs(); drawRows(); }
+});
+document.getElementById('more').addEventListener('click', () => { shown += PAGE; drawRows(); });
+['fIssue', 'fForm', 'fSort'].forEach((id) => document.getElementById(id).addEventListener('change', () => { shown = PAGE; drawRows(); }));
+
+/* 다른 카테고리 4칸 */
+document.getElementById('others').innerHTML = D.categories.filter((c) => c !== C).map((c) => `<a class="cat-jump" href="${URL_.category(c.slug)}"><span>${c.key}</span><span class="font-[var(--font-body)] text-[18px]">→</span></a>`).join('');
+
+drawSubs(); drawRows();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ARCHIVE — AFTERIMAGE</title>
+<meta name="claude:search" content="AFTERIMAGE is a Korean art and design web magazine published issue by issue. Readers browse the current issue, five categories, past issues and full articles with photos, quotes and process notes. Black, off-white and signal-red editorial look with big condensed headlines, like a printed art zine.">
+<!-- 글꼴: Pretendard(본문) · Anton(영문 제목) · Black Han Sans(한글 제목) — assets/vendor 에 포함 -->
+<link rel="stylesheet" href="assets/vendor/fonts.css">
+<!-- 디자인 토큰(Figma 변수)과 컴포넌트 스타일 -->
+<link rel="stylesheet" href="assets/css/tokens.css">
+<link rel="stylesheet" href="assets/css/components.css">
+<!-- Tailwind CSS: 레이아웃용 유틸리티 클래스 -->
+<!-- (인터넷 연결 없이도 열리도록 Tailwind 브라우저 버전 v4.1.11 을 함께 넣었습니다) -->
+<script src="assets/vendor/tailwind-browser.js"></script>
+<style type="text/tailwindcss">
+  /* Tailwind 색·글꼴 이름을 Figma 변수에 연결 (모든 페이지 동일)
+     예) text-ink, bg-paper, border-line, font-en
+     화면 구간: md = 태블릿(768px~), lg = 데스크톱(1280px~) */
+  @theme inline {
+    --color-ink: var(--brand-ink);
+    --color-paper: var(--brand-paper);
+    --color-signal: var(--brand-signal);
+    --color-red: var(--text-red);
+    --color-muted: var(--text-muted);
+    --color-line: var(--neutral-line);
+    --color-deck: var(--neutral-deck-ground);
+    --color-concrete: var(--neutral-concrete);
+    --font-en: var(--font-display-en);
+    --font-kr: var(--font-display-kr);
+    --breakpoint-md: 768px;
+    --breakpoint-lg: 1280px;
+  }
+</style>
+</head>
+<body data-page="ARCHIVE">
+<a class="sr-only" href="#main">본문 바로가기</a>
+<div data-part="header"></div>
+<!-- =====================================================
+     아카이브 (D32 Archive · 호별로 보기)
+     발행된 호가 늘면 data.js 의 issues 에 추가하면 자동으로 늘어납니다.
+     ===================================================== -->
+<main id="main" class="container pt-16 max-md:pt-8 pb-24 max-md:pb-16">
+  <section class="flex justify-between items-end gap-6 flex-wrap">
+    <div>
+      <h1 class="en leading-[.9]" style="font-size:var(--fs-120)">ARCHIVE</h1>
+      <p class="t-ui muted mt-3" style="font-size:16px">호별로 보기 — 지금까지 발행한 모든 호를 발행 순서대로 모았어요.</p>
+    </div>
+    <!-- 연도 거르기 -->
+    <div class="flex" role="group" aria-label="연도" id="years"></div>
+  </section>
+
+  <!-- 호 카드: 최신 호 → 지난 호 → 발행 예정 -->
+  <section class="grid grid-cols-4 max-lg:grid-cols-3 max-md:grid-cols-2 gap-6 max-md:gap-4 mt-12" id="issues" aria-label="발행한 호"></section>
+
+  <!-- 주제별로 보기 -->
+  <section class="mt-16 pt-6 border-t-2 border-ink" aria-label="주제별로 보기">
+    <p class="t-label muted mb-4">주제별로 보기 — 모든 호의 기사를 카테고리별로 모아 봐요</p>
+    <div class="grid grid-cols-5 max-lg:grid-cols-3 max-md:grid-cols-2 gap-4" id="cats"></div>
+  </section>
+</main>
+<div data-part="footer"></div>
+<!-- 데이터 → 공통 부품 → 이 페이지 순서로 불러옵니다 -->
+<script src="assets/js/data.js"></script>
+<script src="assets/js/common.js"></script>
+<script>
+const nums = publishedIssues().reverse();                 // 최신 호부터
+const years = ['전체', ...new Set(nums.map((n) => '20' + issueOf(n).date.slice(2, 4)))];
+let year = '전체';
+const nextNo = D.next.no;                                 // 다음 호 번호 (data.js 의 next)
+
+function draw() {
+  document.getElementById('years').innerHTML = years.map((y) => `<button type="button" class="btn ${y === year ? 'btn-filled' : 'btn-ghost'}" data-year="${y}" aria-pressed="${y === year}">${y}</button>`).join('');
+  const cards = nums.filter((n) => year === '전체' || issueOf(n).date.startsWith(year)).map((n) => {
+    const I = issueOf(n);
+    return `<a class="flex flex-col gap-2 group" href="${URL_.issue(n)}">
+      ${ph(I.archiveCover, { alt: `ISSUE ${n} 표지`, style: 'aspect-ratio:3/4;border-top:1px solid var(--brand-ink)' })}
+      <p class="t-label ${n === CURRENT ? 'red' : 'muted'} mt-2">ISSUE ${n} · ${esc(I.date)}${n === CURRENT ? ' · 이번 호' : ''}</p>
+      <p class="kr text-[24px] leading-tight">${esc(I.title)} / ${esc(I.titleKr)}</p>
+      <p class="text-[13px] muted">기사 ${articlesOf(n).length}편 · 5개 카테고리</p>
+      <p class="text-[13px] underline underline-offset-4">목차 보기 →</p>
+    </a>`;
+  });
+  // 발행 예정 카드 (점선 테두리)
+  cards.push(`<a class="flex flex-col gap-2" href="coming-soon.html">
+    <div class="flex items-center justify-center t-meta border border-dashed border-ink" style="aspect-ratio:3/4;color:var(--brand-ink)">다음 호 준비 중</div>
+    <p class="t-label muted mt-2">ISSUE ${nextNo} · ${D.next.date} 발행 예정</p>
+    <p class="kr text-[24px] leading-tight">발행 예정</p>
+    <p class="text-[13px] underline underline-offset-4">${isLoggedIn() ? '발행 알림 받는 중' : '로그인하고 발행 알림 받기 →'}</p>
+  </a>`);
+  document.getElementById('issues').innerHTML = cards.join('');
+}
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-year]'); if (b) { year = b.dataset.year; draw(); } });
+document.getElementById('cats').innerHTML = D.categories.map((c) => `<a class="cat-jump" href="${URL_.category(c.slug)}"><span>${c.key}</span><span class="text-[18px]" style="font-family:var(--font-body)">→</span></a>`).join('');
+draw();
+</script>
+
+</body>
+</html>

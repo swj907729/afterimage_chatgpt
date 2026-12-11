@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>이메일 인증 — AFTERIMAGE</title>
+<meta name="claude:search" content="AFTERIMAGE is a Korean art and design web magazine published issue by issue. Readers browse the current issue, five categories, past issues and full articles with photos, quotes and process notes. Black, off-white and signal-red editorial look with big condensed headlines, like a printed art zine.">
+<!-- 글꼴: Pretendard(본문) · Anton(영문 제목) · Black Han Sans(한글 제목) — assets/vendor 에 포함 -->
+<link rel="stylesheet" href="assets/vendor/fonts.css">
+<!-- 디자인 토큰(Figma 변수)과 컴포넌트 스타일 -->
+<link rel="stylesheet" href="assets/css/tokens.css">
+<link rel="stylesheet" href="assets/css/components.css">
+<!-- Tailwind CSS: 레이아웃용 유틸리티 클래스 -->
+<!-- (인터넷 연결 없이도 열리도록 Tailwind 브라우저 버전 v4.1.11 을 함께 넣었습니다) -->
+<script src="assets/vendor/tailwind-browser.js"></script>
+<style type="text/tailwindcss">
+  /* Tailwind 색·글꼴 이름을 Figma 변수에 연결 (모든 페이지 동일)
+     예) text-ink, bg-paper, border-line, font-en
+     화면 구간: md = 태블릿(768px~), lg = 데스크톱(1280px~) */
+  @theme inline {
+    --color-ink: var(--brand-ink);
+    --color-paper: var(--brand-paper);
+    --color-signal: var(--brand-signal);
+    --color-red: var(--text-red);
+    --color-muted: var(--text-muted);
+    --color-line: var(--neutral-line);
+    --color-deck: var(--neutral-deck-ground);
+    --color-concrete: var(--neutral-concrete);
+    --font-en: var(--font-display-en);
+    --font-kr: var(--font-display-kr);
+    --breakpoint-md: 768px;
+    --breakpoint-lg: 1280px;
+  }
+</style>
+</head>
+<body data-page="">
+<a class="sr-only" href="#main">본문 바로가기</a>
+<div data-part="header"></div>
+<!-- 이메일 인증 (M3) — 시안용: 숫자 6자리를 아무거나 넣으면 가입이 끝납니다 -->
+<main id="main" class="container pt-10 pb-24 max-md:pb-16">
+  <div id="head"></div>
+  <div class="grid lg:grid-cols-[1fr_400px] gap-16 max-lg:gap-10 mt-10">
+    <div id="steps"></div>
+    <form class="flex flex-col gap-4" id="form">
+      <h2 class="text-[20px]">메일함을 확인해 주세요</h2>
+      <p class="t-meta" style="color:var(--brand-ink)"><b id="mail"></b> 으로 인증 메일을 보냈어요. 메일 속 6자리 코드를 입력하거나 인증 링크를 눌러 주세요.</p>
+      <div class="grid grid-cols-6 gap-2" id="code" role="group" aria-label="인증 코드 6자리">
+        <!-- 칸은 아래 스크립트가 만듭니다 -->
+      </div>
+      <p class="flex justify-between text-[13px]"><span class="muted">남은 시간</span><b class="text-[16px]" id="timer">10:00</b></p>
+      <button class="btn btn-filled btn-block" id="submit" disabled style="font-size:15px">인증하고 가입 완료</button>
+      <p class="text-[13px] flex gap-3 justify-center"><span class="muted">메일이 오지 않았나요?</span><button type="button" class="underline" id="resend">다시 보내기</button><a class="underline" href="join.html">이메일 주소 바꾸기</a></p>
+      <p class="hint text-center">스팸함도 확인해 주세요. 코드는 10분 동안 쓸 수 있어요.</p>
+    </form>
+  </div>
+</main>
+<div data-part="footer"></div>
+<!-- 데이터 → 공통 부품 → 이 페이지 순서로 불러옵니다 -->
+<script src="assets/js/data.js"></script>
+<script src="assets/js/common.js"></script>
+<script src="assets/js/member.js"></script>
+<script>
+document.getElementById('head').innerHTML = memberHead('VERIFY', '이메일 인증', '가입까지 한 단계 남았어요.');
+document.getElementById('steps').innerHTML = memberSteps('가입 절차', [
+  ['정보 입력', '이메일·비밀번호·닉네임과 약관 동의'], ['이메일 인증', '메일로 받은 6자리 코드 입력'], ['가입 완료', '보관함과 다음 호 알림을 쓸 수 있어요']], 2);
+const email = store.get('ai-pending', 'name@mail.com');
+document.getElementById('mail').textContent = email;
+// 6칸 입력: 한 칸에 숫자 하나, 입력하면 다음 칸으로
+const box = document.getElementById('code');
+box.innerHTML = Array.from({ length: 6 }, (_, i) => `<input class="input text-center en !text-[36px] !px-0 h-16" inputmode="numeric" maxlength="1" aria-label="${i + 1}번째 숫자">`).join('');
+const cells = [...box.querySelectorAll('input')];
+cells.forEach((c, i) => c.addEventListener('input', () => {
+  c.value = c.value.replace(/\D/g, ''); if (c.value && cells[i + 1]) cells[i + 1].focus();
+  document.getElementById('submit').disabled = !cells.every((x) => x.value);
+}));
+// 10분 타이머
+let left = 600; const t = document.getElementById('timer');
+const tick = () => { left = Math.max(0, left - 1); t.textContent = `${String(Math.floor(left / 60)).padStart(2, '0')}:${String(left % 60).padStart(2, '0')}`; };
+setInterval(tick, 1000);
+document.getElementById('resend').addEventListener('click', () => { left = 600; toast('인증 메일을 다시 보냈어요'); });
+document.getElementById('form').addEventListener('submit', (e) => { e.preventDefault(); fakeLogin(email); });
+</script>
+
+</body>
+</html>

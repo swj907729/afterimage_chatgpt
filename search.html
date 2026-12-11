@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>검색 — AFTERIMAGE</title>
+<meta name="claude:search" content="AFTERIMAGE is a Korean art and design web magazine published issue by issue. Readers browse the current issue, five categories, past issues and full articles with photos, quotes and process notes. Black, off-white and signal-red editorial look with big condensed headlines, like a printed art zine.">
+<!-- 글꼴: Pretendard(본문) · Anton(영문 제목) · Black Han Sans(한글 제목) — assets/vendor 에 포함 -->
+<link rel="stylesheet" href="assets/vendor/fonts.css">
+<!-- 디자인 토큰(Figma 변수)과 컴포넌트 스타일 -->
+<link rel="stylesheet" href="assets/css/tokens.css">
+<link rel="stylesheet" href="assets/css/components.css">
+<!-- Tailwind CSS: 레이아웃용 유틸리티 클래스 -->
+<!-- (인터넷 연결 없이도 열리도록 Tailwind 브라우저 버전 v4.1.11 을 함께 넣었습니다) -->
+<script src="assets/vendor/tailwind-browser.js"></script>
+<style type="text/tailwindcss">
+  /* Tailwind 색·글꼴 이름을 Figma 변수에 연결 (모든 페이지 동일)
+     예) text-ink, bg-paper, border-line, font-en
+     화면 구간: md = 태블릿(768px~), lg = 데스크톱(1280px~) */
+  @theme inline {
+    --color-ink: var(--brand-ink);
+    --color-paper: var(--brand-paper);
+    --color-signal: var(--brand-signal);
+    --color-red: var(--text-red);
+    --color-muted: var(--text-muted);
+    --color-line: var(--neutral-line);
+    --color-deck: var(--neutral-deck-ground);
+    --color-concrete: var(--neutral-concrete);
+    --font-en: var(--font-display-en);
+    --font-kr: var(--font-display-kr);
+    --breakpoint-md: 768px;
+    --breakpoint-lg: 1280px;
+  }
+</style>
+</head>
+<body data-page="SEARCH">
+<a class="sr-only" href="#main">본문 바로가기</a>
+<div data-part="header"></div>
+<!-- =====================================================
+     검색 (D30 Search Results / D31 Search Empty)
+     주소: search.html?q=흔적
+     제목·요약·본문·태그에서 찾고, 결과가 없으면 빈 화면을 보여 줍니다.
+     ===================================================== -->
+<main id="main" class="container pt-16 max-md:pt-8 pb-24 max-md:pb-16">
+  <!-- 검색어 입력 -->
+  <form class="flex items-end gap-4 pb-4 border-b-[3px] border-ink" role="search" action="search.html">
+    <label class="sr-only" for="q">검색어</label>
+    <input id="q" name="q" class="flex-1 min-w-0 bg-transparent outline-none kr" style="font-size:var(--fs-52);line-height:1.1" placeholder="무엇의 흔적을 찾나요?" autocomplete="off">
+    <button class="btn btn-filled shrink-0" style="font-size:18px;min-width:80px">검색</button>
+  </form>
+  <div id="result"></div>
+</main>
+<div data-part="footer"></div>
+<!-- 데이터 → 공통 부품 → 이 페이지 순서로 불러옵니다 -->
+<script src="assets/js/data.js"></script>
+<script src="assets/js/common.js"></script>
+<script>
+const q = (qs('q') || '').trim();
+document.getElementById('q').value = q;
+if (q) document.title = `‘${q}’ 검색 — AFTERIMAGE`;
+
+// 기사 한 편에서 찾을 글자를 모두 모으기
+const haystack = (a) => [a.title, a.dek, a.label, ...a.body.map((b) => [b.text, b.cap, b.cite, ...(b.tags || [])].join(' ')), ...a.traces.map((t) => t.text || t.cap || '')].join(' ');
+const found = q ? D.articles.filter((a) => a.issue <= CURRENT && haystack(a).includes(q)) : [];
+
+// 검색어 앞뒤로 글을 잘라 보여 주기 (검색어는 검은 칸으로 표시)
+function excerpt(a) {
+  const text = haystack(a).replace(/\s+/g, ' '); const i = text.indexOf(q);
+  const s = text.slice(Math.max(0, i - 50), i + q.length + 60);
+  return '…' + esc(s).replace(esc(q), `<mark class="bg-ink text-paper px-1">${esc(q)}</mark>`) + '…';
+}
+let cat = '전체';
+function draw() {
+  const rows = found.filter((a) => cat === '전체' || a.cat === cat);
+  if (!q || !found.length) {          // 결과 없음 (D31)
+    document.getElementById('result').innerHTML = `
+      <p class="t-label mt-4">결과 0</p>
+      <div class="py-16 max-w-[680px]">
+        <h2 class="t-h2" style="font-size:28px">${q ? `‘${esc(q)}’에 대한 결과가 없어요` : '찾고 싶은 단어를 입력해 주세요'}</h2>
+        <p class="t-meta mt-3">다른 단어로 찾거나, 아래 추천 키워드와 카테고리에서 둘러보세요.</p>
+        <p class="t-label muted mt-12 mb-2">추천 키워드</p>
+        <div class="flex flex-wrap gap-2">${['흔적', '과정', '아카이브'].map((k) => `<a class="tag-chip" style="font-size:14px" href="${URL_.search(k)}">#${k}</a>`).join('')}</div>
+        <p class="t-label muted mt-8 mb-2">카테고리</p>
+        <div class="flex flex-wrap gap-2">${D.categories.map((c) => `<a class="btn btn-ghost" href="${URL_.category(c.slug)}">${c.key}</a>`).join('')}</div>
+      </div>`;
+    return;
+  }
+  const cats = ['전체', ...new Set(found.map((a) => a.cat))];
+  document.getElementById('result').innerHTML = `
+    <div class="flex items-center gap-2 py-4 border-b-[3px] border-ink flex-wrap">
+      <span class="t-label mr-2">결과 ${found.length}</span>
+      ${cats.map((c) => `<button type="button" class="btn ${c === cat ? 'btn-filled' : 'btn-ghost'}" data-cat="${c}" aria-pressed="${c === cat}">${c}</button>`).join('')}
+    </div>
+    ${rows.map((a) => `
+      <a class="grid grid-cols-[150px_1fr_auto] max-md:grid-cols-[96px_1fr] gap-6 max-md:gap-4 py-6 border-b border-line items-start" href="${URL_.article(a)}">
+        ${ph(a.searchImg || a.thumb, { alt: a.title, style: 'aspect-ratio:150/110' })}
+        <div>
+          <p class="text-[12px] red">${a.cat} · ${esc(a.subCat || a.form)}</p>
+          <h3 class="t-card mt-1">${esc(a.title)}</h3>
+          <p class="text-[13px] muted mt-2 max-w-[680px]">${excerpt(a)}</p>
+        </div>
+        <p class="t-label muted max-md:hidden">ISSUE ${a.issue} · ${esc(a.form)}</p>
+      </a>`).join('')}`;
+}
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-cat]'); if (b) { cat = b.dataset.cat; draw(); } });
+draw();
+</script>
+
+</body>
+</html>

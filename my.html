@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>마이페이지 — AFTERIMAGE</title>
+<meta name="claude:search" content="AFTERIMAGE is a Korean art and design web magazine published issue by issue. Readers browse the current issue, five categories, past issues and full articles with photos, quotes and process notes. Black, off-white and signal-red editorial look with big condensed headlines, like a printed art zine.">
+<!-- 글꼴: Pretendard(본문) · Anton(영문 제목) · Black Han Sans(한글 제목) — assets/vendor 에 포함 -->
+<link rel="stylesheet" href="assets/vendor/fonts.css">
+<!-- 디자인 토큰(Figma 변수)과 컴포넌트 스타일 -->
+<link rel="stylesheet" href="assets/css/tokens.css">
+<link rel="stylesheet" href="assets/css/components.css">
+<!-- Tailwind CSS: 레이아웃용 유틸리티 클래스 -->
+<!-- (인터넷 연결 없이도 열리도록 Tailwind 브라우저 버전 v4.1.11 을 함께 넣었습니다) -->
+<script src="assets/vendor/tailwind-browser.js"></script>
+<style type="text/tailwindcss">
+  /* Tailwind 색·글꼴 이름을 Figma 변수에 연결 (모든 페이지 동일)
+     예) text-ink, bg-paper, border-line, font-en
+     화면 구간: md = 태블릿(768px~), lg = 데스크톱(1280px~) */
+  @theme inline {
+    --color-ink: var(--brand-ink);
+    --color-paper: var(--brand-paper);
+    --color-signal: var(--brand-signal);
+    --color-red: var(--text-red);
+    --color-muted: var(--text-muted);
+    --color-line: var(--neutral-line);
+    --color-deck: var(--neutral-deck-ground);
+    --color-concrete: var(--neutral-concrete);
+    --font-en: var(--font-display-en);
+    --font-kr: var(--font-display-kr);
+    --breakpoint-md: 768px;
+    --breakpoint-lg: 1280px;
+  }
+</style>
+</head>
+<body data-page="">
+<a class="sr-only" href="#main">본문 바로가기</a>
+<div data-part="header"></div>
+<!-- 마이페이지 (M8) — 로그인하지 않았으면 로그인 화면으로 보냅니다 -->
+<main id="main" class="container pt-10 pb-24 max-md:pb-16">
+  <div id="head"></div>
+  <div class="grid lg:grid-cols-[200px_1fr] gap-16 max-lg:gap-8 mt-10">
+    <aside id="nav"></aside>
+    <div class="flex flex-col gap-12 max-w-[880px]" id="body"></div>
+  </div>
+</main>
+<div data-part="footer"></div>
+<!-- 데이터 → 공통 부품 → 이 페이지 순서로 불러옵니다 -->
+<script src="assets/js/data.js"></script>
+<script src="assets/js/common.js"></script>
+<script src="assets/js/member.js"></script>
+<script>
+if (!isLoggedIn()) location.replace('login.html');
+const U = user();
+document.getElementById('head').innerHTML = memberHead('MY', '마이페이지', `${esc(U.nick)} 님, 반가워요.`);
+document.getElementById('nav').innerHTML = myNav('계정 정보');
+// 표의 한 줄: 이름 | 값 | 오른쪽 버튼
+const row = (k, v, sub, act) => `<div class="grid grid-cols-[120px_1fr_auto] max-md:grid-cols-[88px_1fr_auto] gap-4 py-4 border-b border-ink items-start">
+  <span class="text-[13px] muted">${k}</span><div><p class="t-ui">${v}</p>${sub ? `<p class="hint mt-1">${sub}</p>` : ''}</div><span class="text-[13px]">${act || ''}</span></div>`;
+const head = (t, extra = '') => `<div class="flex justify-between items-end pb-2 border-b-2 border-ink"><h2 class="text-[20px]">${t}</h2>${extra}</div>`;
+const saved = savedList().map((x) => { const [i, n] = x.id.split('-'); return findArticle(i, n); }).filter(Boolean);
+function draw() {
+  document.getElementById('body').innerHTML = `
+  <section id="account">${head('계정 정보')}
+    ${row('이메일', esc(U.email), '인증 완료', '<button type="button" class="underline">변경</button>')}
+    ${row('닉네임', esc(U.nick), '', '<button type="button" class="underline">변경</button>')}
+    ${row('가입일', esc(U.joined))}
+  </section>
+  <section id="alert">${head('다음 호 알림')}
+    <div class="grid grid-cols-[120px_1fr_auto] max-md:grid-cols-[88px_1fr_auto] gap-4 py-4 border-b border-ink items-start">
+      <span class="text-[13px] muted">상태</span>
+      <div><p class="t-ui">${U.alert ? '받는 중' : '받지 않음'}</p><p class="hint mt-1">새 호가 나오면 ${esc(U.email)}으로 한 번 보내요.</p></div>
+      <!-- 켜기/끄기 스위치: 켜짐 = 검은 칸 -->
+      <button type="button" role="switch" aria-checked="${U.alert}" aria-label="다음 호 알림" id="sw" class="w-[30px] h-[16px] border-2 border-ink flex ${U.alert ? 'justify-end' : 'justify-start'}"><span class="w-[13px] h-full bg-ink"></span></button>
+    </div>
+    <p class="hint mt-3">끄면 다음 호부터 메일이 가지 않아요. 언제든 다시 켤 수 있어요.</p>
+  </section>
+  <section>${head('보관함', '<a class="text-[13px] underline underline-offset-4" href="my-traces.html">보관함 전체 보기 →</a>')}
+    ${saved.length ? `<div class="grid grid-cols-3 max-md:grid-cols-1 gap-6 pt-4">${saved.slice(0, 3).map((a) => `<a href="${URL_.article(a)}">${ph(a.thumb, { alt: a.title, style: 'aspect-ratio:280/200' })}<p class="t-label red mt-3">${a.cat}</p><p class="t-ui mt-1">${esc(a.title)}</p></a>`).join('')}</div>`
+      : `<p class="t-meta py-8">아직 담은 기사가 없어요. 기사 화면의 스크랩 버튼을 누르면 이곳에 모여요.</p>`}
+  </section>
+  <section id="methods">${head('로그인 방식')}
+    ${row('카카오', '연결됨', `${esc(U.joined)} 연결`, '<button type="button" class="underline">해제</button>')}
+    ${row('Google', '연결 안 됨', '', '<button type="button" class="underline">연결</button>')}
+    ${row('네이버', '연결 안 됨', '', '<button type="button" class="underline">연결</button>')}
+    ${row('이메일', esc(U.email), '', '<a class="underline" href="reset-password.html">비밀번호 변경</a>')}
+  </section>`;
+  document.getElementById('sw').addEventListener('click', () => { U.alert = !U.alert; store.set('ai-user', U); toast(U.alert ? '다음 호 알림을 켰어요' : '다음 호 알림을 껐어요'); draw(); });
+}
+draw();
+</script>
+
+</body>
+</html>
